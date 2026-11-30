@@ -20,7 +20,7 @@ export type BranchNode = BaseNode & {
   expanded: boolean;
 };
 
-type RootNode = BranchNode & {
+export type RootNode = BranchNode & {
   name: "root";
   policy: Record<PolicyKey, DefinitePolicyValue>;
 };

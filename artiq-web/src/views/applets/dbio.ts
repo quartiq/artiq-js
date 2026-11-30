@@ -39,12 +39,12 @@ export const keys = (viewtype?: string): Key[] =>
     .filter((k): k is Key => k !== undefined)
     .filter((k) => viewtype === undefined || viewtype === k.viewType);
 
-export const write = <T>(v: T): void =>
-  window.localStorage.setItem(JSON.stringify(curr()), JSON.stringify(v));
+export const write = <T>(value: T, key: Key = curr()): void =>
+  window.localStorage.setItem(JSON.stringify(key), JSON.stringify(value));
 
-export const read = <T>(): T | undefined => {
-  const str = window.localStorage.getItem(JSON.stringify(curr()));
-  return str === null ? undefined : JSON.parse(str);
+export const read = <T>(key: Key = curr()): T | undefined => {
+  const value = window.localStorage.getItem(JSON.stringify(key));
+  return value === null ? undefined : JSON.parse(value);
 };
 
 export const remove = (k: Key) =>
