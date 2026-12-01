@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { once, on } from "node:events";
-import { realpathSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
 import test from "node:test";
@@ -12,7 +13,7 @@ async function waitForLine(lines, matches, signal) {
   }
 }
 
-test("ARTIQ publishes dataset updates through unkernel", {
+test("ARTIQ experiments publish dataset updates through unkernel", {
   timeout: 120_000,
 }, async (t) => {
   const vm = await createKernel({
@@ -39,14 +40,30 @@ test("ARTIQ publishes dataset updates through unkernel", {
     }
   });
 
-  const environment = realpathSync(new URL("./result", import.meta.url));
+  const runtime = fileURLToPath(new URL("./runtime/", import.meta.url));
+  const environment = readFileSync(`${runtime}/environment`, "utf8").trim();
 
-  await vm.mount("/nix/store", nodeFs("/nix/store"), { readOnly: true });
-  await vm.mount("/opt/artiq", nodeFs(environment), { readOnly: true });
+  await vm.mount("/nix/store", nodeFs(`${runtime}/nix/store`), {
+    readOnly: true,
+  });
+  await vm.mount("/opt/artiq", nodeFs(`${runtime}${environment}`), {
+    readOnly: true,
+  });
 
   const setup = await vm.exec("sh", ["-c", `
     mkdir -p /tmp/demo/repository
     printf 'device_db = {}\\n' > /tmp/demo/device_db.py
+
+    cat > /tmp/demo/hello.py <<'PY'
+from artiq.experiment import EnvExperiment
+
+class Hello(EnvExperiment):
+    def build(self):
+        pass
+
+    def run(self):
+        self.set_dataset("demo.answer", 42, broadcast=True)
+PY
   `]);
   assert.equal(setup.exitCode, 0, setup.stderr);
 
@@ -63,6 +80,7 @@ test("ARTIQ publishes dataset updates through unkernel", {
   `]);
 
   const output = linesFrom(master.output);
+  output.on("line", (line) => console.log("[master]", line));
 
   await waitForLine(
     output,
@@ -99,9 +117,10 @@ test("ARTIQ publishes dataset updates through unkernel", {
   );
 
   const command = await vm.exec("/opt/artiq/bin/artiq_client", [
-    "set-dataset", "demo.answer", "42",
+    "submit", "/tmp/demo/hello.py",
   ]);
   assert.equal(command.exitCode, 0, command.stderr);
+  console.log("[submit]", command.stdout, command.stderr);
 
   const message = JSON.parse(await updated);
   assert.deepEqual(message.path, []);

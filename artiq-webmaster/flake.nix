@@ -60,8 +60,6 @@
           sipyco
           comtools
           pythonparser
-          pkgs.llvm_20
-          pkgs.lld_20
         ] ++ (with python; [
           numpy
           scipy
@@ -91,17 +89,45 @@
           "artiq.experiment"
         ];
       };
+
+      environment = pkgs.buildEnv {
+        name = "artiq-env";
+        paths = [
+          (pkgs.python3.withPackages (_: [ artiq ]))
+        ];
+      };
+
+      # Package the ARM environment using native host tools.
+      hostPkgs = import upstream.inputs.nixpkgs {
+        system = "x86_64-linux";
+      };
+
+      closure = hostPkgs.closureInfo {
+        rootPaths = [ environment ];
+      };
+
+      bundle = hostPkgs.runCommand "artiq-runtime.tar.gz" {
+        nativeBuildInputs = [ hostPkgs.gnutar hostPkgs.gzip ];
+      } ''
+        # Record the entry point alongside the store paths.
+        printf '%s\n' '${environment}' > environment
+
+        tar --create \
+          --use-compress-program='gzip -n' \
+          --file="$out" \
+          --owner=0 --group=0 --numeric-owner \
+          --verbatim-files-from \
+          --files-from=${closure}/store-paths \
+          environment
+      '';
+
     in {
       packages.${system} = {
         inherit artiq;
-
-        default = pkgs.buildEnv {
-          name = "artiq-env";
-          paths = [
-            (pkgs.python3.withPackages (_: [ artiq ]))
-          ];
-        };
+        default = environment;
       };
+
+      packages.x86_64-linux.bundle = bundle;
     };
 
   nixConfig = {

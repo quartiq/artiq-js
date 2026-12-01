@@ -4,8 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "build": "nix --extra-experimental-features 'nix-command flakes' build --accept-flake-config .#packages.aarch64-linux.default",
-    "test": "node --test smoke.mjs"
+  "build": "nix --extra-experimental-features 'nix-command flakes' build --accept-flake-config .#bundle -o result-bundle",
+  "unpack": "if [ -d runtime ]; then find runtime -type d -exec chmod u+w {} + && rm -rf runtime; fi && mkdir runtime && tar -xzf result-bundle -C runtime",
+  "test": "node --test smoke.mjs"
   },
   "keywords": [],
   "author": "",
