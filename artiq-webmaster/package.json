@@ -1,0 +1,17 @@
+{
+  "name": "artiq-webmaster",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "nix --extra-experimental-features 'nix-command flakes' build --accept-flake-config .#packages.aarch64-linux.default",
+    "test": "node --test smoke.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "unkernel": "0.3.0-261130-3ef745b"
+  }
+}
