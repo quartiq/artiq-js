@@ -38,22 +38,63 @@
   });
 </script>
 
-<ul>
-  <li>
-    <Import {target} onimport={refresh} />
-  </li>
-  {#each keys as k (k.name)}
-    <li>
-      <a href={target + k.name}>
-        {#if k.name}<span>{k.name}</span>{:else}<i>(default)</i>{/if}
-      </a>
-      <button
-        onclick={() => {
-          dbio.remove(k);
-          refresh();
-        }}>❌</button
-      >
-      <button onclick={() => out(k)}>Export</button>
-    </li>
-  {/each}
-</ul>
+<section>
+  <Import {target} onimport={refresh} />
+
+  <ul>
+    {#each keys as k (k.name)}
+      <li>
+        <a href={target + k.name}>
+          {#if k.name}<span>{k.name}</span>{:else}<i>(default)</i>{/if}
+        </a>
+        <button onclick={() => out(k)}>Export</button>
+        <button
+          onclick={() => {
+            dbio.remove(k);
+            refresh();
+          }}>Delete</button
+        >
+      </li>
+    {/each}
+  </ul>
+</section>
+
+<style>
+  section {
+    max-width: 36rem;
+    padding: 1rem;
+  }
+
+  ul {
+    padding: 0;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.5rem;
+  }
+
+  li + li {
+    border-top: 1px solid var(--color-bg-beta);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  button {
+    color: var(--color-fg-beta);
+  }
+
+  a:hover,
+  button:hover {
+    text-decoration: underline;
+  }
+</style>

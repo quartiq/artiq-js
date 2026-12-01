@@ -88,3 +88,15 @@
 {#if error}
   <p>{error}</p>
 {/if}
+
+<style>
+  form {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    min-width: 0;
+  }
+</style>
