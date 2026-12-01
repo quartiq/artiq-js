@@ -1,5 +1,4 @@
 <script lang="ts">
-  import type { RootNode } from "../applets/tree.svelte";
   import * as dbio from "../applets/dbio";
 
   let {
@@ -10,38 +9,15 @@
     onimport: () => void;
   } = $props();
 
-  let imported = $state<{ name: string; root: RootNode }>();
+  let name = $state("");
   let error = $state("");
+  let fileInput: HTMLInputElement;
 
-  const read = async (file: File) => {
-    imported = undefined;
-    error = "";
-
-    try {
-      const root = JSON.parse(await file.text());
-      // FIXME: validation could be stronger than this
-      if (root.name !== "root") throw new Error("Not an applet workspace.");
-
-      imported = {
-        name: file.name.replace(/\.json$/i, ""),
-        root,
-      };
-    } catch (e) {
-      error = e instanceof Error ? e.message : String(e);
-    }
-  };
-
-  const create = () => {
-    if (!imported) return;
-
-    const name = imported.name.trim();
-    if (!name) {
-      error = "Enter a workspace name.";
-      return;
-    }
+  const dest = () => {
+    if (!name.trim()) throw new Error("Enter a workspace name.");
 
     const url = new URL(target, location.origin);
-    url.hash = name;
+    url.hash = name.trim();
 
     const key: dbio.Key = {
       appName: "artiq",
@@ -49,15 +25,41 @@
       name: url.hash,
     };
 
-    try {
-      if (dbio.keys(target).some((existing) => existing.name === key.name)) {
-        error = "A workspace with this name already exists.";
-        return;
-      }
+    if (dbio.keys(target).some((existing) => existing.name === key.name)) {
+      throw new Error("A workspace with this name already exists.");
+    }
 
-      dbio.write(imported.root, key);
-      imported = undefined;
-      error = "";
+    return { url, key };
+  };
+
+  const submit = (ev: SubmitEvent) => {
+    ev.preventDefault();
+    error = "";
+
+    try {
+      const { url } = dest();
+      if ((ev.submitter as HTMLButtonElement)?.value === "import") {
+        fileInput.click();
+      } else {
+        location.assign(url.href);
+      }
+    } catch (e) {
+      error = e instanceof Error ? e.message : String(e);
+    }
+  };
+
+  const read = async (file: File) => {
+    error = "";
+
+    try {
+      const { key } = dest();
+      const root = JSON.parse(await file.text());
+
+      // FIXME: validation could be stronger than this
+      if (root?.name !== "root") throw new Error("Not an applet workspace.");
+
+      dbio.write(root, key);
+      name = "";
       onimport();
     } catch (e) {
       error = e instanceof Error ? e.message : String(e);
@@ -65,31 +67,23 @@
   };
 </script>
 
-{#if imported}
-  <form
-    onsubmit={(ev) => {
-      ev.preventDefault();
-      create();
-    }}
-  >
-    <input
-      type="text"
-      placeholder="Import as"
-      bind:value={imported.name}
-      required
-    />
-  </form>
-{:else}
-  <input
-    type="file"
-    accept=".json,application/json"
-    onchange={(ev) => {
-      const file = ev.currentTarget.files?.[0];
-      if (file) void read(file);
-      ev.currentTarget.value = "";
-    }}
-  />
-{/if}
+<form onsubmit={submit}>
+  <input type="text" placeholder="Workspace name" bind:value={name} required />
+  <button class="button" type="submit">New</button>
+  <button class="button" type="submit" value="import">Import</button>
+</form>
+
+<input
+  bind:this={fileInput}
+  type="file"
+  accept=".json,application/json"
+  hidden
+  onchange={(event) => {
+    const file = event.currentTarget.files?.[0];
+    if (file) void read(file);
+    event.currentTarget.value = "";
+  }}
+/>
 
 {#if error}
   <p>{error}</p>
