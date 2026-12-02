@@ -1,7 +1,7 @@
 import { createKernel } from "unkernel/web";
 import { decompress } from "./xz.mjs";
 
-export async function start(runtimeUrl, log = console.log) {
+export async function start(runtimeUrl, log = console.log, repository = {}) {
   const vm = await createKernel();
 
   const uname = await vm.exec("uname", ["-a"]);
@@ -52,6 +52,26 @@ export async function start(runtimeUrl, log = console.log) {
 
   if (result.exitCode !== 0) throw new Error(result.stderr);
   log(result.stdout);
+
+  if (Object.keys(repository).length) {
+    const result = await vm.exec("/opt/artiq/bin/python", [
+      "-c",
+      `
+import json
+import pathlib
+import sys
+
+root = pathlib.Path("/tmp/demo/repository")
+for name, source in json.loads(sys.argv[1]).items():
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(source)
+  `,
+      JSON.stringify(repository),
+    ]);
+
+    if (result.exitCode !== 0) throw new Error(result.stderr);
+  }
 
   const master = await vm.spawn("sh", ["-c", `
     echo '127.0.0.1 localhost' >> /etc/hosts

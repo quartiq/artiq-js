@@ -2,6 +2,7 @@
   import Views from "artiq-web/src/views.svelte";
   import Console from "./Console.svelte";
   import { consoleState } from "./console.svelte.js";
+  import Session from "artiq-web/src/views/applets/Session.svelte";
 
   function currentRoute() {
     const url = new URL(location.href);
@@ -53,6 +54,8 @@
 />
 
 {#if consoleState.ready}
+  <Session />
+
   {#key route}
     <Views {navigate} {path} />
   {/key}

@@ -1,0 +1,120 @@
+--- a/artiq-web/src/views/applets.svelte
++++ b/artiq-web/src/views/applets.svelte
+@@ -2,9 +2,7 @@
+   import { onMount } from "svelte";
+ 
+   import * as datasets from "./applets/datasets.svelte";
+-  import * as ccb from "./applets/ccb";
+-  import { leafFrom, newLeaf, read, write } from "./applets/tree.svelte";
+-  import * as permission from "./applets/permission";
++  import { read } from "./applets/tree.svelte";
+ 
+   import SplitPane from "../SplitPane.svelte";
+   import Grid from "./applets/Grid.svelte";
+@@ -12,46 +10,10 @@
+ 
+   const readOnly = new URLSearchParams(window.location.search).has("readonly");
+ 
+-  const create_applet = (args: ccb.CreateArgs) => {
+-    if (!permission.granted("allowCreation", args)) return;
+-
+-    const { group, ...props } = args;
+-    const leaf = Object.assign(leafFrom(args) ?? newLeaf(args), props);
+-    if (!permission.granted("allowVisCtrl", args)) return;
+-
+-    leaf.visible = true;
+-  };
+-
+-  const restart_applet = (key: ccb.TargetKey) => {
+-    permission.leavesByPolicy("allowVisCtrl", key).forEach((applet) => {
+-      applet.visible = true;
+-    });
+-  };
+-
+-  const disable_applet = (key: ccb.TargetKey) => {
+-    permission.leavesByPolicy("allowVisCtrl", key).forEach((applet) => {
+-      applet.visible = false;
+-    });
+-  };
+-
+   read();
+-  $effect(() => write());
+ 
+   onMount(datasets.listen);
+ 
+-  onMount(() => {
+-    ccb.handleFuncs({
+-      create_applet,
+-      restart_applet,
+-      disable_applet,
+-
+-      // TODO: remove legacy alias from ARTIQ, see: https://git.m-labs.hk/M-Labs/artiq/issues/1871
+-      disable_applet_group: ({ group }) =>
+-        disable_applet({ group, name: null }),
+-    });
+-
+-    return ccb.listen();
+-  });
+ </script>
+ 
+ {#if readOnly}
+--- /dev/null
++++ b/artiq-web/src/views/applets/Session.svelte
+@@ -0,0 +1,45 @@
++<script lang="ts">
++  import { onMount } from "svelte";
++  import * as ccb from "./ccb";
++  import { leafFrom, newLeaf, read, write } from "./tree.svelte";
++  import * as permission from "./permission";
++
++  const create_applet = (args: ccb.CreateArgs) => {
++    if (!permission.granted("allowCreation", args)) return;
++
++    const { group, ...props } = args;
++    const leaf = Object.assign(leafFrom(args) ?? newLeaf(args), props);
++    if (!permission.granted("allowVisCtrl", args)) return;
++
++    leaf.visible = true;
++  };
++
++  const restart_applet = (key: ccb.TargetKey) => {
++    permission.leavesByPolicy("allowVisCtrl", key).forEach((applet) => {
++      applet.visible = true;
++    });
++  };
++
++  const disable_applet = (key: ccb.TargetKey) => {
++    permission.leavesByPolicy("allowVisCtrl", key).forEach((applet) => {
++      applet.visible = false;
++    });
++  };
++
++  read();
++  $effect(() => write());
++
++  onMount(() => {
++    ccb.handleFuncs({
++      create_applet,
++      restart_applet,
++      disable_applet,
++
++      // TODO: remove legacy alias from ARTIQ, see: https://git.m-labs.hk/M-Labs/artiq/issues/1871
++      disable_applet_group: ({ group }) =>
++        disable_applet({ group, name: null }),
++    });
++
++    return ccb.listen();
++  });
++</script>
+--- a/artiq-web/src/views/applets/tree.svelte.ts
++++ b/artiq-web/src/views/applets/tree.svelte.ts
+@@ -179,6 +179,9 @@
+ let workspace: dbio.Key;
+ 
+ export const read = (): void => {
++  if (workspace?.name === location.hash) return;
++  if (workspace) write();
++
+   workspace = {
+     appName: "artiq",
+     viewType: "/applets",
