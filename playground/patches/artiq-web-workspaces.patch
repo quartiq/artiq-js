@@ -1,0 +1,135 @@
+--- a/artiq-web/src/views.svelte
++++ b/artiq-web/src/views.svelte
+@@ -21,7 +21,9 @@
+     navigate?: (path: string) => void;
+   } = $props();
+
+-  const views = import.meta.glob<{ default: Component }>("./views/*.svelte");
++  const views = import.meta.glob<{
++    default: Component<{ navigate?: (path: string) => void }>;
++  }>("./views/*.svelte");
+
+   const names = Object.keys(views).map((file) =>
+     file.slice("./views/".length, -".svelte".length),
+@@ -38,7 +40,7 @@
+ <main>
+   {#if load}
+     {#await load() then { default: View }}
+-      <View />
++      <View {navigate} />
+     {/await}
+   {/if}
+ </main>
+--- a/artiq-web/src/views/applets.svelte
++++ b/artiq-web/src/views/applets.svelte
+@@ -3,7 +3,7 @@
+ 
+   import * as datasets from "./applets/datasets.svelte";
+   import * as ccb from "./applets/ccb";
+-  import { leafFrom, newLeaf, write } from "./applets/tree.svelte";
++  import { leafFrom, newLeaf, read, write } from "./applets/tree.svelte";
+   import * as permission from "./applets/permission";
+ 
+   import SplitPane from "../SplitPane.svelte";
+@@ -34,6 +34,7 @@
+     });
+   };
+ 
++  read();
+   $effect(() => write());
+ 
+   onMount(datasets.listen);
+@@ -52,8 +53,6 @@
+     return ccb.listen();
+   });
+ </script>
+-
+-<svelte:window onhashchange={() => window.location.reload()} />
+ 
+ {#if readOnly}
+   <section class="readonly">
+--- a/artiq-web/src/views/applets/tree.svelte.ts
++++ b/artiq-web/src/views/applets/tree.svelte.ts
+@@ -167,13 +167,25 @@
+   return node;
+ };
+ 
+-export const root = $state<RootNode>(
+-  dbio.read<RootNode>() ?? {
+-    name: "root",
+-    policy: { allowCreation: true, allowVisCtrl: false },
+-    expanded: true,
+-    children: [],
+-  },
+-);
++const empty = (): RootNode => ({
++  name: "root",
++  policy: { allowCreation: true, allowVisCtrl: false },
++  expanded: true,
++  children: [],
++});
+ 
+-export const write: () => void = () => dbio.write<RootNode>(root);
++export const root = $state<RootNode>(empty());
++
++let workspace: dbio.Key;
++
++export const read = (): void => {
++  workspace = {
++    appName: "artiq",
++    viewType: "/applets",
++    name: location.hash,
++  };
++
++  Object.assign(root, dbio.read<RootNode>(workspace) ?? empty());
++};
++
++export const write = (): void => dbio.write(root, workspace);
+--- a/artiq-web/src/views/workspaces.svelte
++++ b/artiq-web/src/views/workspaces.svelte
+@@ -3,6 +3,12 @@
+   import type { RootNode } from "./applets/tree.svelte";
+   import * as dbio from "./applets/dbio";
+   import Import from "./workspaces/Import.svelte";
++
++  let {
++    navigate,
++  }: {
++    navigate?: (path: string) => void;
++  } = $props();
+ 
+   const target = "/applets";
+   let keys: dbio.Key[] = $state([]);
+@@ -39,7 +45,7 @@
+ </script>
+ 
+ <section>
+-  <Import {target} onimport={refresh} />
++  <Import {target} {navigate} onimport={refresh} />
+ 
+   <ul>
+     {#each keys as k (k.name)}
+--- a/artiq-web/src/views/workspaces/Import.svelte
++++ b/artiq-web/src/views/workspaces/Import.svelte
+@@ -4,9 +4,11 @@
+   let {
+     target,
+     onimport,
++    navigate,
+   }: {
+     target: string;
+     onimport: () => void;
++    navigate?: (path: string) => void;
+   } = $props();
+ 
+   let name = $state("");
+@@ -41,7 +43,8 @@
+       if ((ev.submitter as HTMLButtonElement)?.value === "import") {
+         fileInput.click();
+       } else {
+-        location.assign(url.href);
++        if (navigate) navigate(url.href);
++        else location.assign(url.href);
+       }
+     } catch (e) {
+       error = e instanceof Error ? e.message : String(e);

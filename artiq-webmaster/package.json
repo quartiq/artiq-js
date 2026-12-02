@@ -2,7 +2,7 @@
   "name": "artiq-webmaster",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "exports": "./start.mjs",
   "scripts": {
     "build": "nix --extra-experimental-features 'nix-command flakes' build --accept-flake-config .#bundle -o result-bundle",
     "unpack": "if [ -d runtime ]; then find runtime -type d -exec chmod u+w {} + && rm -rf runtime; fi && mkdir runtime && tar -xJf result-bundle -C runtime",
