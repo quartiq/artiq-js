@@ -54,7 +54,7 @@
         build-system = [ python.setuptools ];
 
         # Desktop frontends are outside this environment's scope.
-        pythonRemoveDeps = [ "qasync" "pyqtgraph" ];
+        pythonRemoveDeps = [ "qasync" "pyqtgraph" "llvmlite" "scipy" ];
 
         propagatedBuildInputs = [
           sipyco
@@ -62,13 +62,11 @@
           pythonparser
         ] ++ (with python; [
           numpy
-          scipy
           python-dateutil
           prettytable
           h5py
           lmdb
           pygit2
-          llvmlite
           levenshtein
           platformdirs
           pyserial
@@ -88,6 +86,8 @@
           "artiq.master.worker_impl"
           "artiq.experiment"
         ];
+
+        patches = [ ./patches/lazy-compiler-imports.patch ];
       };
 
       environment = pkgs.buildEnv {
@@ -117,6 +117,11 @@
           --file="$out" \
           --owner=0 --group=0 --numeric-owner \
           --verbatim-files-from \
+          --exclude='*/lib/python*/config-*/libpython*.a' \
+          --exclude='*/site-packages/numpy/*/tests' \
+          --exclude='*/site-packages/numpy/tests' \
+          --exclude='*/site-packages/scipy/*/tests' \
+          --exclude='*/site-packages/scipy/tests' \
           --files-from=${closure}/store-paths \
           environment
       '';

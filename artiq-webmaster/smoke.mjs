@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
 import test from "node:test";
-import { createKernel, fetchDistro, nodeFs } from "unkernel";
+import { createKernel, nodeFs } from "unkernel";
 
 async function waitForLine(lines, matches, signal) {
   for await (const [line] of on(lines, "line", { signal })) {
@@ -16,9 +16,7 @@ async function waitForLine(lines, matches, signal) {
 test("ARTIQ experiments publish dataset updates through unkernel", {
   timeout: 120_000,
 }, async (t) => {
-  const vm = await createKernel({
-    distro: await fetchDistro("debian"),
-  });
+  const vm = await createKernel();
 
   const readers = [];
   let master;
@@ -50,9 +48,22 @@ test("ARTIQ experiments publish dataset updates through unkernel", {
     readOnly: true,
   });
 
+  const numerical = await vm.exec("/opt/artiq/bin/python", [
+    "-c",
+    `
+import numpy as np
+
+a = np.array([[1., 2.], [3., 4.]])
+np.testing.assert_allclose(a @ a, [[7., 10.], [15., 22.]])
+np.testing.assert_allclose(np.linalg.solve(a, [5., 11.]), [1., 2.])
+    `,
+  ]);
+
+  assert.equal(numerical.exitCode, 0, numerical.stderr);
+
   const setup = await vm.exec("sh", ["-c", `
     mkdir -p /tmp/demo/repository
-    printf 'device_db = {}\\n' > /tmp/demo/device_db.py
+    echo 'device_db = {}' > /tmp/demo/device_db.py
 
     cat > /tmp/demo/hello.py <<'PY'
 from artiq.experiment import EnvExperiment
@@ -74,6 +85,7 @@ PY
   };
 
   master = await vm.spawn("sh", ["-c", `
+    echo '127.0.0.1 localhost' >> /etc/hosts
     export PATH="/opt/artiq/bin:$PATH"
     cd /tmp/demo
     exec artiq_master
