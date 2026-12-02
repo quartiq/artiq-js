@@ -4,15 +4,21 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-  "build": "nix --extra-experimental-features 'nix-command flakes' build --accept-flake-config .#bundle -o result-bundle",
-  "unpack": "if [ -d runtime ]; then find runtime -type d -exec chmod u+w {} + && rm -rf runtime; fi && mkdir runtime && tar -xzf result-bundle -C runtime",
-  "test": "node --test smoke.mjs"
+    "build": "nix --extra-experimental-features 'nix-command flakes' build --accept-flake-config .#bundle -o result-bundle",
+    "unpack": "if [ -d runtime ]; then find runtime -type d -exec chmod u+w {} + && rm -rf runtime; fi && mkdir runtime && tar -xJf result-bundle -C runtime",
+    "test": "node --test smoke.mjs",
+    "bundle:web": "mkdir -p public && install -m 644 result-bundle public/runtime.bin",
+    "dev": "vite"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "unkernel": "0.3.0-261130-3ef745b"
+    "unkernel": "0.3.0-261130-3ef745b",
+    "xz-decompress": "^0.2.3"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
   }
 }

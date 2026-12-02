@@ -106,14 +106,14 @@
         rootPaths = [ environment ];
       };
 
-      bundle = hostPkgs.runCommand "artiq-runtime.tar.gz" {
-        nativeBuildInputs = [ hostPkgs.gnutar hostPkgs.gzip ];
+      bundle = hostPkgs.runCommand "artiq-runtime.tar.xz" {
+        nativeBuildInputs = [ hostPkgs.gnutar hostPkgs.xz ];
       } ''
         # Record the entry point alongside the store paths.
         printf '%s\n' '${environment}' > environment
 
         tar --create \
-          --use-compress-program='gzip -n' \
+          --use-compress-program='xz -6' \
           --file="$out" \
           --owner=0 --group=0 --numeric-owner \
           --verbatim-files-from \
