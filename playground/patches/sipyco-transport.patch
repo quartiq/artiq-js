@@ -1,55 +1,53 @@
 --- a/sipyco-js/src/net.ts
 +++ b/sipyco-js/src/net.ts
-@@ -1,4 +1,14 @@
- const proxyPort = 1071; // FIXME: standardize this port via ARTIQ repo
-+
-+export type Channel = Pick<WebSocket, "send" | "close" | "addEventListener">;
-+type Transport = (host: string, port: number) => Channel;
-+
-+let connect: Transport = (host, port) =>
-+  new WebSocket(`ws://${host}:${proxyPort}/proxy/${host}:${port}`);
-+
-+export function setTransport(transport: Transport): void {
-+  connect = transport;
-+}
-
+@@ -1,4 +1,4 @@
+-const proxyPort = 1071; // FIXME: standardize this port via ARTIQ repo
++import { connect, type Channel } from "artiq-webmaster/proxy";
+ 
  export const chan = (
    host: string,
-@@ -6,7 +16,7 @@
+@@ -6,7 +6,7 @@
    banner: string,
    target: string,
  ) => {
 -  const ws = new WebSocket(`ws://${host}:${proxyPort}/proxy/${host}:${port}`);
-+  const ws = connect(host, port);
-
++  const ws = connect(port);
+ 
    ws.addEventListener("open", () => {
      // see: https://git.m-labs.hk/M-Labs/sipyco/src/branch/master/sipyco/sync_struct.py
-@@ -74,7 +84,7 @@
+@@ -74,7 +74,7 @@
  };
-
+ 
  export const reconnect = (params: {
 -  open: () => WebSocket;
 +  open: () => Channel;
    // proxy protocol must use WebSocket text frames
    onReceive: (msg: string) => void;
    onClose?: (err: string) => void;
-@@ -83,7 +93,7 @@
+@@ -83,7 +83,7 @@
    let active = true;
    let delay = delayMin;
    let timeoutID: ReturnType<typeof setTimeout> | undefined;
 -  let ch: WebSocket;
 +  let ch: Channel;
-
+ 
    const connect = (): void => {
      ch = params.open();
 --- a/sipyco-js/src/pc_rpc/pc_rpc.ts
 +++ b/sipyco-js/src/pc_rpc/pc_rpc.ts
-@@ -38,7 +38,7 @@
-
+@@ -1,5 +1,6 @@
+ import * as pyon from "../pyon/pyon.js";
+ import * as net from "../net.js";
++import type { Channel } from "artiq-webmaster/proxy";
+ 
+ type BannerMessage = {
+   targets: string[];
+@@ -38,7 +39,7 @@
+ 
  type Context<Return> = {
    params: Params;
 -  chan: WebSocket;
-+  chan: net.Channel;
++  chan: Channel;
    curr: Phase;
    resolve: (v: MethodMessage<Return> | undefined) => void;
  };

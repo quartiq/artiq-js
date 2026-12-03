@@ -1,8 +1,12 @@
-import { createKernel } from "unkernel/web";
-import { decompress } from "./xz.mjs";
+import { kernel } from "./kernel.js";
+import { decompress } from "./xz.js";
 
-export async function start(runtimeUrl, log = console.log, repository = {}) {
-  const vm = await createKernel();
+export async function start(
+  runtimeUrl: string,
+  log: (message: string) => void = console.log,
+  repository: Record<string, string> = {},
+) {
+  const vm = await kernel;
 
   const uname = await vm.exec("uname", ["-a"]);
   if (uname.exitCode !== 0) throw new Error(uname.stderr);
@@ -13,6 +17,7 @@ export async function start(runtimeUrl, log = console.log, repository = {}) {
   const downloadStarted = performance.now();
   const response = await fetch(runtimeUrl);
   if (!response.ok) throw new Error(`Runtime download: ${response.status}`);
+  if (!response.body) throw new Error("Runtime download has no body");
   const compressed = response.body.pipeThrough(new TransformStream({
     transform(chunk, controller) {
       controller.enqueue(chunk);
@@ -38,7 +43,7 @@ export async function start(runtimeUrl, log = console.log, repository = {}) {
     unpack.ended,
   ]);
 
-  if (ended.code !== 0) {
+  if (ended.type !== "exit" || ended.code !== 0) {
     throw new Error(`Runtime extraction failed: ${stderr || stdout}`);
   }
   log("Runtime extracted");
@@ -82,16 +87,16 @@ for name, source in json.loads(sys.argv[1]).items():
     exec artiq_master
   `]);
 
-  await new Promise((resolve, reject) => {
+  await new Promise<void>((resolve, reject) => {
+    const decoder = new TextDecoder();
     let pending = "";
 
     master.output
-      .pipeThrough(new TextDecoderStream())
-      .pipeTo(new WritableStream({
-        write(text) {
-          pending += text;
+      .pipeTo(new WritableStream<Uint8Array>({
+        write(chunk) {
+          pending += decoder.decode(chunk, { stream: true });
           const lines = pending.split("\n");
-          pending = lines.pop();
+          pending = lines.pop() ?? "";
 
           for (const line of lines) {
             log(line);
@@ -99,6 +104,7 @@ for name, source in json.loads(sys.argv[1]).items():
           }
         },
         close() {
+          pending += decoder.decode();
           if (pending) log(pending);
         },
       }))

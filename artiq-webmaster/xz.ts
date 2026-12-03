@@ -1,10 +1,13 @@
-export async function decompress(readable, writable) {
-  const worker = new Worker(new URL("./xz-worker.mjs", import.meta.url), {
+export async function decompress(
+  readable: ReadableStream<Uint8Array>,
+  writable: WritableStream<Uint8Array>,
+) {
+  const worker = new Worker(new URL("./xz-worker.js", import.meta.url), {
     type: "module",
   });
 
   try {
-    await new Promise((resolve, reject) => {
+    await new Promise<void>((resolve, reject) => {
       worker.onmessage = ({ data }) => {
         if (data.error) reject(new Error(data.error));
         else resolve();

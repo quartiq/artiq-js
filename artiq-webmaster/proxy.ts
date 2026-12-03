@@ -1,8 +1,17 @@
-export function channel(vm, port) {
-  const events = new EventTarget();
+import { kernel } from "./kernel.js";
+
+type Guest = Awaited<typeof kernel>;
+
+export type Channel = Pick<WebSocket, "addEventListener" | "close"> & {
+  send(text: string): void;
+};
+
+export function connect(port: number): Channel {
+  const events = new EventTarget() as EventTarget & Channel;
   const encoder = new TextEncoder();
-  let socket;
-  let writer;
+
+  let socket: Awaited<ReturnType<Guest["connect"]>> | undefined;
+  let writer: WritableStreamDefaultWriter<Uint8Array> | undefined;
   let closed = false;
 
   function close(reason = "") {
@@ -20,6 +29,7 @@ export function channel(vm, port) {
   events.close = () => close();
 
   async function run() {
+    const vm = await kernel;
     socket = await vm.connect(port);
     if (closed) {
       socket.close();
@@ -30,11 +40,12 @@ export function channel(vm, port) {
     events.dispatchEvent(new Event("open"));
 
     // TCP chunks can contain partial lines or several messages.
+    const decoder = new TextDecoder();
     let pending = "";
 
-    for await (const text of socket.readable.pipeThrough(new TextDecoderStream())) {
+    for await (const chunk of socket.readable) {
       if (closed) break;
-      pending += text;
+      pending += decoder.decode(chunk, { stream: true });
 
       let end;
       while (!closed && (end = pending.indexOf("\n")) !== -1) {

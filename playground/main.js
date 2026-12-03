@@ -1,8 +1,6 @@
 import { mount } from "svelte";
 import { start } from "artiq-webmaster";
-import { setTransport } from "sipyco-js/net";
 import App from "./App.svelte";
-import { channel } from "./channel.js";
 import { consoleState, log } from "./console.svelte.js";
 
 mount(App, { target: document.body });
@@ -25,7 +23,6 @@ try {
   const vm = await start("/runtime.bin", log, repository);
   window.vm = vm;
 
-  setTransport((_host, port) => channel(vm, port));
   log("Playground master ready");
 
   consoleState.ready = true;

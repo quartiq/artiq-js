@@ -2,23 +2,36 @@
   "name": "artiq-webmaster",
   "version": "1.0.0",
   "description": "",
-  "exports": "./start.mjs",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/start.d.ts",
+      "default": "./dist/start.js"
+    },
+    "./proxy": {
+      "types": "./dist/proxy.d.ts",
+      "default": "./dist/proxy.js"
+    }
+  },
+  "files": ["dist"],
   "scripts": {
     "build": "nix --extra-experimental-features 'nix-command flakes' build --accept-flake-config .#bundle -o result-bundle",
     "unpack": "if [ -d runtime ]; then find runtime -type d -exec chmod u+w {} + && rm -rf runtime; fi && mkdir runtime && tar -xJf result-bundle -C runtime",
     "test": "node --test smoke.mjs",
     "bundle:web": "mkdir -p public && install -m 644 result-bundle public/runtime.bin",
+    "build:js": "tsc",
+    "prepare": "npm run build:js",
     "dev": "vite"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
     "unkernel": "0.3.0-261130-3ef745b",
     "xz-decompress": "^0.2.3"
   },
   "devDependencies": {
+    "typescript": "^7.0.2",
     "vite": "^8.4.0"
   }
 }

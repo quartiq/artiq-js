@@ -1,6 +1,13 @@
 import { XzReadableStream } from "xz-decompress";
 
-self.onmessage = async ({ data: { readable, writable } }) => {
+type Streams = {
+  readable: ReadableStream<Uint8Array>;
+  writable: WritableStream<Uint8Array>;
+};
+
+self.onmessage = async ({
+  data: { readable, writable },
+}: MessageEvent<Streams>) => {
   try {
     await new XzReadableStream(readable).pipeTo(writable);
     self.postMessage({ error: null });
