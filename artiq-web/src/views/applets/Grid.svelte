@@ -19,7 +19,7 @@
   let { readOnly = false }: { readOnly?: boolean } = $props();
 </script>
 
-<Grid cols={12} itemSize={{ height: 25 }} collision="push" {readOnly}>
+<Grid cols={12} itemSize={{ height: 25 }} collision="shift" {readOnly}>
   {#each leaves(root) as { leaf: applet, group } (applet)}
     {#if applet.visible}
       {@const [name, ...argv] = shellQuote.parse(applet.command) as string[]}
