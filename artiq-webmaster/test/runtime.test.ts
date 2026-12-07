@@ -2,37 +2,44 @@ import assert from "node:assert/strict";
 import { once, on } from "node:events";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { createInterface } from "node:readline";
+import { createInterface, type Interface } from "node:readline";
 import { Readable } from "node:stream";
 import test from "node:test";
 import { createKernel, nodeFs } from "unkernel";
 
-async function waitForLine(lines, matches, signal) {
+const waitForLine = async (
+  lines: Interface,
+  matches: (line: string) => boolean,
+  signal: AbortSignal,
+): Promise<string> => {
   for await (const [line] of on(lines, "line", { signal })) {
     if (matches(line)) return line;
   }
-}
+  throw new Error("Output ended before the expected line");
+};
 
 test("ARTIQ experiments publish dataset updates through unkernel", {
   timeout: 120_000,
 }, async (t) => {
   const vm = await createKernel();
 
-  const readers = [];
-  let master;
-  let socket;
+  const readers: Readable[] = [];
+  let master: Awaited<ReturnType<typeof vm.spawn>> | undefined;
+  let socket: Awaited<ReturnType<typeof vm.connect>> | undefined;
 
   t.after(async () => {
     try {
+      await Promise.all([
+        socket?.close(),
+        master?.close(),
+      ]);
+
       await Promise.all(readers.map(async (input) => {
         if (input.closed) return;
         const closed = once(input, "close");
         input.destroy();
         await closed;
       }));
-
-      socket?.close();
-      await master?.close();
     } finally {
       vm.stop();
     }
@@ -62,10 +69,10 @@ np.testing.assert_allclose(np.linalg.solve(a, [5., 11.]), [1., 2.])
   assert.equal(numerical.exitCode, 0, numerical.stderr);
 
   const setup = await vm.exec("sh", ["-c", `
-    mkdir -p /tmp/demo/repository
-    echo 'device_db = {}' > /tmp/demo/device_db.py
+    mkdir -p /tmp/artiq/repository
+    echo 'device_db = {}' > /tmp/artiq/device_db.py
 
-    cat > /tmp/demo/hello.py <<'PY'
+    cat > /tmp/artiq/hello.py <<'PY'
 from artiq.experiment import EnvExperiment
 
 class Hello(EnvExperiment):
@@ -73,13 +80,13 @@ class Hello(EnvExperiment):
         pass
 
     def run(self):
-        self.set_dataset("demo.answer", 42, broadcast=True)
+        self.set_dataset("test.answer", 42, broadcast=True)
 PY
   `]);
   assert.equal(setup.exitCode, 0, setup.stderr);
 
-  const linesFrom = (stream) => {
-    const input = Readable.fromWeb(stream);
+  const linesFrom = (stream: ReadableStream<Uint8Array>) => {
+    const input = Readable.from(stream, { objectMode: false });
     readers.push(input);
     return createInterface({ input, crlfDelay: Infinity });
   };
@@ -87,7 +94,7 @@ PY
   master = await vm.spawn("sh", ["-c", `
     echo '127.0.0.1 localhost' >> /etc/hosts
     export PATH="/opt/artiq/bin:$PATH"
-    cd /tmp/demo
+    cd /tmp/artiq
     exec artiq_master
   `]);
 
@@ -123,13 +130,13 @@ PY
     messages,
     (line) => {
       const message = JSON.parse(line);
-      return message.action === "setitem" && message.key === "demo.answer";
+      return message.action === "setitem" && message.key === "test.answer";
     },
     t.signal,
   );
 
   const command = await vm.exec("/opt/artiq/bin/artiq_client", [
-    "submit", "/tmp/demo/hello.py",
+    "submit", "/tmp/artiq/hello.py",
   ]);
   assert.equal(command.exitCode, 0, command.stderr);
   console.log("[submit]", command.stdout, command.stderr);

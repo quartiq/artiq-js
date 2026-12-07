@@ -1,6 +1,5 @@
 /node_modules/
-/result
-/result-*
-/runtime/
-/public/runtime.bin
 /dist/
+/build/
+/public/runtime.bin
+/test/runtime/

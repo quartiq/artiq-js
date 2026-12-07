@@ -1,5 +1,5 @@
 import { mount } from "svelte";
-import { start } from "artiq-webmaster";
+import { vm, run } from "artiq-webmaster";
 import App from "./App.svelte";
 import { consoleState, log } from "./console.svelte.js";
 
@@ -20,7 +20,7 @@ const repository = Object.fromEntries(
 
 try {
   log("Booting…");
-  const vm = await start("/runtime.bin", log, repository);
+  await run("/runtime.bin", log, repository);
   window.vm = vm;
 
   log("Playground master ready");

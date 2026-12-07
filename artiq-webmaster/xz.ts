@@ -1,7 +1,7 @@
-export async function decompress(
+export const decompress = async (
   readable: ReadableStream<Uint8Array>,
   writable: WritableStream<Uint8Array>,
-) {
+) => {
   const worker = new Worker(new URL("./xz-worker.js", import.meta.url), {
     type: "module",
   });
@@ -26,4 +26,4 @@ export async function decompress(
   } finally {
     worker.terminate();
   }
-}
+};

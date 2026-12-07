@@ -5,8 +5,8 @@
 <pre id="output"></pre>
 
 <script type="module">
-  import { start } from "./dist/start.js";
-  import { smoke } from "./browser-smoke.mjs";
+  import { vm, run } from "../dist/artiq_master.js";
+  import { smoke } from "../dist/test/browser.js";
 
   const output = document.querySelector("#output");
 
@@ -22,7 +22,7 @@
   log("Booting…");
 
   try {
-    const vm = await start("/runtime.bin", log);
+    await run("/runtime.bin", log);
     window.vm = vm;
     await smoke(vm, log);
   } catch (error) {

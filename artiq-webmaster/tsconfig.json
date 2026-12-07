@@ -10,5 +10,5 @@
     "rootDir": ".",
     "outDir": "dist"
   },
-  "include": ["kernel.ts", "start.ts", "proxy.ts", "xz.ts", "xz-worker.ts"]
+  "include": ["*.ts", "test/**/*.ts"]
 }

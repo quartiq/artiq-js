@@ -1,13 +1,13 @@
-import { kernel } from "./kernel.js";
+import { createKernel } from "unkernel/web";
 import { decompress } from "./xz.js";
 
-export async function start(
+export const vm = await createKernel();
+
+export const run = async (
   runtimeUrl: string,
   log: (message: string) => void = console.log,
   repository: Record<string, string> = {},
-) {
-  const vm = await kernel;
-
+) => {
   const uname = await vm.exec("uname", ["-a"]);
   if (uname.exitCode !== 0) throw new Error(uname.stderr);
   log(uname.stdout);
@@ -19,10 +19,10 @@ export async function start(
   if (!response.ok) throw new Error(`Runtime download: ${response.status}`);
   if (!response.body) throw new Error("Runtime download has no body");
   const compressed = response.body.pipeThrough(new TransformStream({
-    transform(chunk, controller) {
+    transform: (chunk, controller) => {
       controller.enqueue(chunk);
     },
-    flush() {
+    flush: () => {
       const seconds = (performance.now() - downloadStarted) / 1000;
       log(`Download stream consumed in ${seconds.toFixed(2)} s`);
     },
@@ -66,7 +66,7 @@ import json
 import pathlib
 import sys
 
-root = pathlib.Path("/tmp/demo/repository")
+root = pathlib.Path("/tmp/artiq/repository")
 for name, source in json.loads(sys.argv[1]).items():
     path = root / name
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -80,10 +80,10 @@ for name, source in json.loads(sys.argv[1]).items():
 
   const master = await vm.spawn("sh", ["-c", `
     echo '127.0.0.1 localhost' >> /etc/hosts
-    mkdir -p /tmp/demo/repository
-    echo 'device_db = {}' > /tmp/demo/device_db.py
+    mkdir -p /tmp/artiq/repository
+    echo 'device_db = {}' > /tmp/artiq/device_db.py
     export PATH="/opt/artiq/bin:$PATH"
-    cd /tmp/demo
+    cd /tmp/artiq
     exec artiq_master
   `]);
 
@@ -93,7 +93,7 @@ for name, source in json.loads(sys.argv[1]).items():
 
     master.output
       .pipeTo(new WritableStream<Uint8Array>({
-        write(chunk) {
+        write: (chunk) => {
           pending += decoder.decode(chunk, { stream: true });
           const lines = pending.split("\n");
           pending = lines.pop() ?? "";
@@ -103,7 +103,7 @@ for name, source in json.loads(sys.argv[1]).items():
             if (line.includes("ARTIQ master is now ready.")) resolve();
           }
         },
-        close() {
+        close: () => {
           pending += decoder.decode();
           if (pending) log(pending);
         },
@@ -115,4 +115,4 @@ for name, source in json.loads(sys.argv[1]).items():
   });
 
   return vm;
-}
+};

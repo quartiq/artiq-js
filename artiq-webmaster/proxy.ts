@@ -1,25 +1,23 @@
-import { kernel } from "./kernel.js";
-
-type Guest = Awaited<typeof kernel>;
+import { vm } from "./artiq_master.js";
 
 export type Channel = Pick<WebSocket, "addEventListener" | "close"> & {
   send(text: string): void;
 };
 
-export function connect(port: number): Channel {
+export const connect = (port: number): Channel => {
   const events = new EventTarget() as EventTarget & Channel;
   const encoder = new TextEncoder();
 
-  let socket: Awaited<ReturnType<Guest["connect"]>> | undefined;
+  let socket: Awaited<ReturnType<typeof vm.connect>> | undefined;
   let writer: WritableStreamDefaultWriter<Uint8Array> | undefined;
   let closed = false;
 
-  function close(reason = "") {
+  const close = (reason = "") => {
     if (closed) return;
     closed = true;
     socket?.close();
     events.dispatchEvent(new CloseEvent("close", { reason }));
-  }
+  };
 
   events.send = text => {
     if (closed || !writer) throw new Error("Channel is not open");
@@ -28,8 +26,7 @@ export function connect(port: number): Channel {
 
   events.close = () => close();
 
-  async function run() {
-    const vm = await kernel;
+  const run = async () => {
     socket = await vm.connect(port);
     if (closed) {
       socket.close();
@@ -56,8 +53,8 @@ export function connect(port: number): Channel {
     }
 
     close();
-  }
+  };
 
   run().catch(error => close(String(error)));
   return events;
-}
+};

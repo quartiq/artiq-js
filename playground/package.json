@@ -14,7 +14,7 @@
     "vite": "^8.4.1"
   },
   "scripts": {
-    "runtime": "npm --prefix ../artiq-webmaster run build && npm --prefix ../artiq-webmaster run bundle:web",
+    "runtime": "npm --prefix ../artiq-webmaster run runtime",
     "setup": "sh setup.sh",
     "postinstall": "npm run setup",
     "dev": "vite"
