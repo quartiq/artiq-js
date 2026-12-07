@@ -23,7 +23,10 @@
     "pretest": "test -f public/runtime.bin && if [ -d test/runtime ]; then find test/runtime -type d -exec chmod u+w {} + && rm -rf test/runtime; fi && mkdir -p test/runtime && tar -xJf public/runtime.bin -C test/runtime",
     "test": "npm run build && node --test test/*.test.ts",
     "predev": "npm run build",
-    "dev": "vite"
+    "dev": "vite",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint \"*.ts\" \"test/*.ts\" eslint.config.mjs --max-warnings=0"
   },
   "keywords": [],
   "author": "",
@@ -33,9 +36,16 @@
     "xz-decompress": "^0.2.3"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "globals": "^17.15.0",
     "playwright": "^1.65.2",
-    "typescript": "^7.0.2",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
     "vite": "^8.4.0"
   }
 }
