@@ -1,5 +1,5 @@
 <!doctype html>
-<meta charset="utf-8">
+<meta charset="utf-8" />
 <title>ARTIQ webmaster</title>
 <progress id="busy"></progress>
 <pre id="output"></pre>
@@ -12,7 +12,7 @@
 
   const started = performance.now();
 
-  const log = text => {
+  const log = (text) => {
     for (const line of String(text).trimEnd().split(/\r?\n/)) {
       const time = ((performance.now() - started) / 1000).toFixed(3);
       output.textContent += `[${time.padStart(9)}] ${line}\n`;

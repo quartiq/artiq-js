@@ -19,9 +19,9 @@ export const connect = (port: number): Channel => {
     events.dispatchEvent(new CloseEvent("close", { reason }));
   };
 
-  events.send = text => {
+  events.send = (text) => {
     if (closed || !writer) throw new Error("Channel is not open");
-    writer.write(encoder.encode(text)).catch(error => close(String(error)));
+    writer.write(encoder.encode(text)).catch((error) => close(String(error)));
   };
 
   events.close = () => close();
@@ -55,6 +55,6 @@ export const connect = (port: number): Channel => {
     close();
   };
 
-  run().catch(error => close(String(error)));
+  run().catch((error) => close(String(error)));
   return events;
 };

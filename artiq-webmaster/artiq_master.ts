@@ -18,15 +18,17 @@ export const run = async (
   const response = await fetch(runtimeUrl);
   if (!response.ok) throw new Error(`Runtime download: ${response.status}`);
   if (!response.body) throw new Error("Runtime download has no body");
-  const compressed = response.body.pipeThrough(new TransformStream({
-    transform: (chunk, controller) => {
-      controller.enqueue(chunk);
-    },
-    flush: () => {
-      const seconds = (performance.now() - downloadStarted) / 1000;
-      log(`Download stream consumed in ${seconds.toFixed(2)} s`);
-    },
-  }));
+  const compressed = response.body.pipeThrough(
+    new TransformStream({
+      transform: (chunk, controller) => {
+        controller.enqueue(chunk);
+      },
+      flush: () => {
+        const seconds = (performance.now() - downloadStarted) / 1000;
+        log(`Download stream consumed in ${seconds.toFixed(2)} s`);
+      },
+    }),
+  );
 
   const unpack = await vm.spawn("tar", ["-xf", "-", "-C", "/"], {
     pty: false,
@@ -48,12 +50,15 @@ export const run = async (
   }
   log("Runtime extracted");
 
-  const result = await vm.exec("sh", ["-c", `
+  const result = await vm.exec("sh", [
+    "-c",
+    `
     mkdir -p /opt
     ln -s "$(cat /environment)" /opt/artiq
     /opt/artiq/bin/python -c \
       'import artiq, numpy; print("ARTIQ", artiq.__version__); print("NumPy", numpy.__version__)'
-  `]);
+  `,
+  ]);
 
   if (result.exitCode !== 0) throw new Error(result.stderr);
   log(result.stdout);
@@ -78,36 +83,41 @@ for name, source in json.loads(sys.argv[1]).items():
     if (result.exitCode !== 0) throw new Error(result.stderr);
   }
 
-  const master = await vm.spawn("sh", ["-c", `
+  const master = await vm.spawn("sh", [
+    "-c",
+    `
     echo '127.0.0.1 localhost' >> /etc/hosts
     mkdir -p /tmp/artiq/repository
     echo 'device_db = {}' > /tmp/artiq/device_db.py
     export PATH="/opt/artiq/bin:$PATH"
     cd /tmp/artiq
     exec artiq_master
-  `]);
+  `,
+  ]);
 
   await new Promise<void>((resolve, reject) => {
     const decoder = new TextDecoder();
     let pending = "";
 
     master.output
-      .pipeTo(new WritableStream<Uint8Array>({
-        write: (chunk) => {
-          pending += decoder.decode(chunk, { stream: true });
-          const lines = pending.split("\n");
-          pending = lines.pop() ?? "";
+      .pipeTo(
+        new WritableStream<Uint8Array>({
+          write: (chunk) => {
+            pending += decoder.decode(chunk, { stream: true });
+            const lines = pending.split("\n");
+            pending = lines.pop() ?? "";
 
-          for (const line of lines) {
-            log(line);
-            if (line.includes("ARTIQ master is now ready.")) resolve();
-          }
-        },
-        close: () => {
-          pending += decoder.decode();
-          if (pending) log(pending);
-        },
-      }))
+            for (const line of lines) {
+              log(line);
+              if (line.includes("ARTIQ master is now ready.")) resolve();
+            }
+          },
+          close: () => {
+            pending += decoder.decode();
+            if (pending) log(pending);
+          },
+        }),
+      )
       .then(
         () => reject(new Error("Master exited before becoming ready")),
         reject,

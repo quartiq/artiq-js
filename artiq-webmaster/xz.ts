@@ -13,15 +13,12 @@ export const decompress = async (
         else resolve();
       };
 
-      worker.onerror = event => {
+      worker.onerror = (event) => {
         event.preventDefault();
         reject(new Error(event.message));
       };
 
-      worker.postMessage(
-        { readable, writable },
-        [readable, writable],
-      );
+      worker.postMessage({ readable, writable }, [readable, writable]);
     });
   } finally {
     worker.terminate();

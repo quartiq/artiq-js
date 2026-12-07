@@ -5,7 +5,9 @@ export const smoke = async (
   vm: KernelHandle,
   log: (message: string) => void,
 ) => {
-  const setup = await vm.exec("sh", ["-c", `cat > /tmp/artiq/updates.py <<'PY'
+  const setup = await vm.exec("sh", [
+    "-c",
+    `cat > /tmp/artiq/updates.py <<'PY'
 import time
 from artiq.experiment import EnvExperiment
 
@@ -18,7 +20,8 @@ class Updates(EnvExperiment):
             self.set_dataset("test.answer", i, broadcast=True)
             time.sleep(0.1)
 PY
-`]);
+`,
+  ]);
 
   if (setup.exitCode !== 0) throw new Error(setup.stderr);
 
@@ -38,12 +41,15 @@ PY
       const submit = async () => {
         const started = performance.now();
         const result = await vm.exec("/opt/artiq/bin/artiq_client", [
-          "submit", "/tmp/artiq/updates.py",
+          "submit",
+          "/tmp/artiq/updates.py",
         ]);
 
         if (result.exitCode !== 0) throw new Error(result.stderr);
 
-        log(`Submitted in ${((performance.now() - started) / 1000).toFixed(1)} s`);
+        log(
+          `Submitted in ${((performance.now() - started) / 1000).toFixed(1)} s`,
+        );
         submitted = true;
         finish();
       };
