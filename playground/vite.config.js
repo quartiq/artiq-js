@@ -1,4 +1,5 @@
 import { svelte } from "@sveltejs/vite-plugin-svelte";
+import { fileURLToPath } from "node:url";
 
 export default {
   publicDir: "../artiq-webmaster/public",
@@ -16,6 +17,9 @@ export default {
   },
   plugins: [svelte()],
   resolve: {
+    alias: {
+      "@playground": fileURLToPath(new URL(".", import.meta.url)),
+    },
     dedupe: ["svelte", "sipyco-js"],
   },
 };

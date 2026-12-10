@@ -1,0 +1,10 @@
+--- a/artiq-web/src/views/repository.svelte
++++ b/artiq-web/src/views/repository.svelte
+@@ -1,2 +1,3 @@
+ <script lang="ts">
++  import RepositoryControls from "@playground/RepositoryControls.svelte";
+   import { onMount } from "svelte";
+@@ -99,2 +100,3 @@
+ <section>
++  <RepositoryControls />
+   <p>Run experiments with their default arguments.</p>

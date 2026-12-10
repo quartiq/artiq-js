@@ -27,7 +27,7 @@ apply_patch() {
 # Unwind dependent patches before checking their baselines.
 destination="playground/node_modules/artiq-web"
 
-for name in artiq-web-ccb artiq-web-workspaces; do
+for name in artiq-web-repository-controls artiq-web-ccb artiq-web-workspaces; do
   patch="playground/patches/$name.patch"
 
   if git -C .. apply --reverse --check -p2 \
@@ -41,6 +41,7 @@ apply_patch sipyco-js sipyco-transport.patch
 apply_patch artiq-web artiq-web-shell.patch
 apply_patch artiq-web artiq-web-workspaces.patch
 apply_patch artiq-web artiq-web-repository.patch
+apply_patch artiq-web artiq-web-repository-controls.patch
 apply_patch artiq-web artiq-web-ccb.patch
 
 ./node_modules/.bin/tsc -p node_modules/sipyco-js/tsconfig.json
