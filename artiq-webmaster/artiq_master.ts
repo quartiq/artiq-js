@@ -1,4 +1,4 @@
-import { createKernel } from "unkernel/web";
+import { createKernel, MemoryFs } from "unkernel/web";
 import { decompress } from "./xz.js";
 
 export const vm = await createKernel();
@@ -63,25 +63,12 @@ export const run = async (
   if (result.exitCode !== 0) throw new Error(result.stderr);
   log(result.stdout);
 
-  if (Object.keys(repository).length) {
-    const result = await vm.exec("/opt/artiq/bin/python", [
-      "-c",
-      `
-import json
-import pathlib
-import sys
+  const fs = new MemoryFs();
+  Object.entries(repository).forEach(([name, source]) => {
+    fs.writeFile(name, source);
+  });
 
-root = pathlib.Path("/tmp/artiq/repository")
-for name, source in json.loads(sys.argv[1]).items():
-    path = root / name
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(source)
-  `,
-      JSON.stringify(repository),
-    ]);
-
-    if (result.exitCode !== 0) throw new Error(result.stderr);
-  }
+  await vm.mount("/tmp/artiq/repository", fs);
 
   const master = await vm.spawn("sh", [
     "-c",
