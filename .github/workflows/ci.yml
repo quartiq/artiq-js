@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish_playground:
+        description: Replace the live Pages demo with this build
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -143,3 +148,29 @@ jobs:
 
       - name: Test runtime and browser
         run: npm test
+
+      - name: Build playground
+        working-directory: playground
+        run: |
+          npm ci
+          npm run build
+
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          path: playground/dist
+          retention-days: 3
+
+  pages:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_playground
+    needs: webmaster
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
