@@ -17,6 +17,7 @@
     "runtime": "npm --prefix ../artiq-webmaster run runtime",
     "setup": "sh setup.sh",
     "postinstall": "npm run setup",
+    "build": "vite build",
     "dev": "vite"
   }
 }

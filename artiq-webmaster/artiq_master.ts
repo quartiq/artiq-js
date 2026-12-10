@@ -16,39 +16,33 @@ export const run = async (
   runtimeUrl: string,
   log: (message: string) => void = console.log,
   repository: Record<string, string> = {},
+  onStatus?: (message: string) => void,
 ) => {
-  const uname = await vm.exec("uname", ["-a"]);
-  if (uname.exitCode !== 0) throw new Error(uname.stderr);
-  log(uname.stdout);
-
-  log("Loading ARTIQ runtime…");
-
-  const downloadStarted = performance.now();
+  const status = onStatus ?? log;
+  status("Downloading and unpacking Python and ARTIQ…");
   const response = await fetch(runtimeUrl);
   if (!response.ok) throw new Error(`Runtime download: ${response.status}`);
   if (!response.body) throw new Error("Runtime download has no body");
-  const compressed = response.body.pipeThrough(
-    new TransformStream({
-      transform: (chunk, controller) => {
-        controller.enqueue(chunk);
-      },
-      flush: () => {
-        const seconds = (performance.now() - downloadStarted) / 1000;
-        log(`Download stream consumed in ${seconds.toFixed(2)} s`);
-      },
-    }),
-  );
 
   const unpack = await vm.spawn("tar", ["-xf", "-", "-C", "/"], {
     pty: false,
   });
 
-  const decompressionStarted = performance.now();
-  const [, stdout, stderr, ended] = await Promise.all([
-    decompress(compressed, unpack.stdin).then(() => {
-      const seconds = (performance.now() - decompressionStarted) / 1000;
-      log(`Decompression stream finished in ${seconds.toFixed(2)} s`);
+  let bytes = 0;
+  const archive = response.body.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        const mib = Math.floor(bytes / 2 ** 20);
+        bytes += chunk.byteLength;
+        const received = Math.floor(bytes / 2 ** 20);
+        if (received > mib)
+          onStatus?.(`Unpacking Python and ARTIQ… ${received} MiB received`);
+        controller.enqueue(chunk);
+      },
     }),
+  );
+  const [, stdout, stderr, ended] = await Promise.all([
+    decompress(archive, unpack.stdin),
     new Response(unpack.stdout).text(),
     new Response(unpack.stderr).text(),
     unpack.ended,
@@ -57,20 +51,7 @@ export const run = async (
   if (ended.type !== "exit" || ended.code !== 0) {
     throw new Error(`Runtime extraction failed: ${stderr || stdout}`);
   }
-  log("Runtime extracted");
-
-  const result = await vm.exec("sh", [
-    "-c",
-    `
-    mkdir -p /opt
-    ln -s "$(cat /environment)" /opt/artiq
-    /opt/artiq/bin/python -c \
-      'import artiq, numpy; print("ARTIQ", artiq.__version__); print("NumPy", numpy.__version__)'
-  `,
-  ]);
-
-  if (result.exitCode !== 0) throw new Error(result.stderr);
-  log(result.stdout);
+  status("Starting ARTIQ master…");
 
   Object.entries(repository).forEach(([name, source]) => {
     masterRepository.writeFile(name, source);
@@ -81,6 +62,9 @@ export const run = async (
   const master = await vm.spawn("sh", [
     "-c",
     `
+    set -e
+    mkdir -p /opt
+    ln -s "$(cat /environment)" /opt/artiq
     echo '127.0.0.1 localhost' >> /etc/hosts
     mkdir -p /tmp/artiq/repository
     echo 'device_db = {}' > /tmp/artiq/device_db.py

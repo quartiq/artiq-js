@@ -1,0 +1,159 @@
+From 70ec70dc4664d758e235adf0e90009b8015405f9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Robert=20J=C3=B6rdens?= <rj@quartiq.de>
+Date: Thu, 10 Dec 2026 16:11:59 +0100
+Subject: [PATCH] compiler: move diagnostic reporting out of the coredevice
+ driver
+
+Take CompileError and diagnostics from coredevice/core.py
+into compiler/diagnostics.py. That way workers that don't use a coredevice
+don't also need to import llvmlite and the compiler infrastructure.
+---
+ artiq/compiler/diagnostics.py         | 26 ++++++++++++++++++++++++++
+ artiq/compiler/testbench/embedding.py |  7 +++----
+ artiq/coredevice/core.py              | 25 +------------------------
+ artiq/master/worker_impl.py           |  6 ++----
+ 4 files changed, 32 insertions(+), 32 deletions(-)
+ create mode 100644 artiq/compiler/diagnostics.py
+
+diff --git a/artiq/compiler/diagnostics.py b/artiq/compiler/diagnostics.py
+new file mode 100644
+index 000000000..6da4c3ecb
+--- /dev/null
++++ b/artiq/compiler/diagnostics.py
+@@ -0,0 +1,26 @@
++import os, sys
++
++from pythonparser import diagnostic
++
++from artiq import __artiq_dir__ as artiq_dir
++
++
++def _render_diagnostic(diagnostic, colored):
++    def shorten_path(path):
++        return path.replace(artiq_dir, "<artiq>")
++    lines = [shorten_path(path) for path in diagnostic.render(colored=colored)]
++    return "\n".join(lines)
++
++colors_supported = os.name == "posix"
++class _DiagnosticEngine(diagnostic.Engine):
++    def render_diagnostic(self, diagnostic):
++        sys.stderr.write(_render_diagnostic(diagnostic, colored=colors_supported) + "\n")
++
++class CompileError(Exception):
++    def __init__(self, diagnostic):
++        self.diagnostic = diagnostic
++
++    def __str__(self):
++        # Prepend a newline so that the message shows up on after
++        # exception class name printed by Python.
++        return "\n" + _render_diagnostic(self.diagnostic, colored=colors_supported)
+diff --git a/artiq/compiler/testbench/embedding.py b/artiq/compiler/testbench/embedding.py
+index c637c4b3a..6aafd0b69 100644
+--- a/artiq/compiler/testbench/embedding.py
++++ b/artiq/compiler/testbench/embedding.py
+@@ -3,13 +3,12 @@ import sys, os, tokenize
+ from artiq.master.databases import DeviceDB
+ from artiq.master.worker_db import DeviceManager
+ 
+-import artiq.coredevice.core
+-from artiq.coredevice.core import Core, CompileError
++from artiq.compiler import diagnostics
+ 
+ def _render_diagnostic(diagnostic, colored):
+     return "\n".join(diagnostic.render(only_line=True))
+ 
+-artiq.coredevice.core._render_diagnostic = _render_diagnostic
++diagnostics._render_diagnostic = _render_diagnostic
+ 
+ def main():
+     if len(sys.argv) > 1 and sys.argv[1] == "+diag":
+@@ -38,7 +37,7 @@ def main():
+             core.compile(testcase_vars["entrypoint"], (), {})
+         else:
+             core.run(testcase_vars["entrypoint"], (), {})
+-    except CompileError as error:
++    except diagnostics.CompileError:
+         if not diag:
+             exit(1)
+ 
+diff --git a/artiq/coredevice/core.py b/artiq/coredevice/core.py
+index a7d41cc92..a87c47890 100644
+--- a/artiq/coredevice/core.py
++++ b/artiq/coredevice/core.py
+@@ -1,16 +1,14 @@
+-import os, sys
+ import numpy
+ from inspect import getfullargspec
+ from functools import wraps
+ 
+ from pythonparser import diagnostic
+ 
+-from artiq import __artiq_dir__ as artiq_dir
+-
+ from artiq.language.core import *
+ from artiq.language.types import *
+ from artiq.language.units import *
+ 
++from artiq.compiler.diagnostics import CompileError, _DiagnosticEngine
+ from artiq.compiler.module import Module
+ from artiq.compiler.embedding import Stitcher
+ from artiq.compiler.targets import RV32IMATarget, RV32GTarget, CortexA9Target
+@@ -20,27 +18,6 @@ from artiq.coredevice.comm_kernel import CommKernel, CommKernelDummy
+ from artiq.coredevice import exceptions
+ 
+ 
+-def _render_diagnostic(diagnostic, colored):
+-    def shorten_path(path):
+-        return path.replace(artiq_dir, "<artiq>")
+-    lines = [shorten_path(path) for path in diagnostic.render(colored=colored)]
+-    return "\n".join(lines)
+-
+-colors_supported = os.name == "posix"
+-class _DiagnosticEngine(diagnostic.Engine):
+-    def render_diagnostic(self, diagnostic):
+-        sys.stderr.write(_render_diagnostic(diagnostic, colored=colors_supported) + "\n")
+-
+-class CompileError(Exception):
+-    def __init__(self, diagnostic):
+-        self.diagnostic = diagnostic
+-
+-    def __str__(self):
+-        # Prepend a newline so that the message shows up on after
+-        # exception class name printed by Python.
+-        return "\n" + _render_diagnostic(self.diagnostic, colored=colors_supported)
+-
+-
+ @syscall
+ def rtio_init() -> TNone:
+     raise NotImplementedError("syscall not simulated")
+diff --git a/artiq/master/worker_impl.py b/artiq/master/worker_impl.py
+index 8afcdafd8..fdc108191 100644
+--- a/artiq/master/worker_impl.py
++++ b/artiq/master/worker_impl.py
+@@ -23,7 +23,6 @@ from sipyco import pipe_ipc, pyon
+ from sipyco.packed_exceptions import raise_packed_exc
+ from sipyco.logs import multiline_log_config
+ 
+-import artiq
+ from artiq import tools
+ from artiq.master.worker_db import DeviceManager, DatasetManager, DummyDevice
+ from artiq.language.environment import (
+@@ -32,7 +31,7 @@ from artiq.language.environment import (
+ from artiq.language.core import host_only, set_watchdog_factory, TerminationRequested
+ from artiq.language.types import TBool
+ from artiq.compiler import import_cache
+-from artiq.coredevice.core import CompileError, _render_diagnostic
++from artiq.compiler.diagnostics import CompileError, _DiagnosticEngine, _render_diagnostic
+ from artiq import __version__ as artiq_version
+ 
+ 
+@@ -275,8 +274,7 @@ def setup_diagnostics(experiment_file, repository_path):
+     # putting inherently local objects (the diagnostic engine) into
+     # global slots, and there isn't any point in making it prettier by
+     # wrapping it in layers of indirection.
+-    artiq.coredevice.core._DiagnosticEngine.render_diagnostic = \
+-        render_diagnostic
++    _DiagnosticEngine.render_diagnostic = render_diagnostic
+ 
+ 
+ def put_completed():

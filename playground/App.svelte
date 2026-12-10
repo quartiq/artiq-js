@@ -1,27 +1,17 @@
 <script>
+  import { setContext } from "svelte";
   import Views from "artiq-web/src/views.svelte";
-  import Console from "./Console.svelte";
-  import { consoleState } from "./console.svelte.js";
   import Session from "artiq-web/src/views/applets/Session.svelte";
 
-  function currentRoute() {
-    const url = new URL(location.href);
-
-    if (url.pathname === "/") {
-      url.pathname = "/applets";
-      history.replaceState(null, "", url);
-    }
-
-    return url.pathname + url.search + url.hash;
-  }
-
-  let route = $state(currentRoute());
-  let path = $derived(new URL(route, location.origin).pathname);
+  let route = $state(location.href);
+  let path = $derived("/" + (new URL(route).searchParams.get("view") || "repository"));
 
   function navigate(next) {
     history.pushState(null, "", next);
-    route = currentRoute();
+    route = location.href;
   }
+
+  setContext("playground.navigate", navigate);
 
   function follow(event) {
     if (
@@ -40,7 +30,8 @@
     if (!link || link.hasAttribute("download") || link.target) return;
 
     const url = new URL(link.href);
-    if (url.origin !== location.origin) return;
+    if (url.origin !== location.origin || url.pathname !== location.pathname ||
+        !url.searchParams.has("view")) return;
 
     event.preventDefault();
     navigate(url.href);
@@ -49,16 +40,12 @@
 
 <svelte:window
   onclick={follow}
-  onpopstate={() => (route = currentRoute())}
-  onhashchange={() => (route = currentRoute())}
+  onpopstate={() => (route = location.href)}
+  onhashchange={() => (route = location.href)}
 />
 
-{#if consoleState.ready}
-  <Session />
+<Session />
 
-  {#key route}
-    <Views {navigate} {path} />
-  {/key}
-{:else}
-  <Console />
-{/if}
+{#key route}
+  <Views {path} />
+{/key}
