@@ -51,6 +51,10 @@ test(
         output,
         /PASS: experiment published all ten updates in order/,
       );
+      assert.match(
+        output,
+        /PASS: repository switching restores the master repository/,
+      );
     } finally {
       for (const error of errors) console.error(error);
       console.log(

@@ -1,7 +1,16 @@
-import { createKernel, MemoryFs } from "unkernel/web";
+import { createKernel, MemoryFs, type Fs, type Mount } from "unkernel/web";
 import { decompress } from "./xz.js";
 
 export const vm = await createKernel();
+
+const repositoryPath = "/tmp/artiq/repository";
+const masterRepository = new MemoryFs();
+let repositoryMount: Mount | undefined;
+
+export const useRepository = async (fs: Fs = masterRepository) => {
+  await repositoryMount?.unmount();
+  repositoryMount = await vm.mount(repositoryPath, fs);
+};
 
 export const run = async (
   runtimeUrl: string,
@@ -63,12 +72,11 @@ export const run = async (
   if (result.exitCode !== 0) throw new Error(result.stderr);
   log(result.stdout);
 
-  const fs = new MemoryFs();
   Object.entries(repository).forEach(([name, source]) => {
-    fs.writeFile(name, source);
+    masterRepository.writeFile(name, source);
   });
 
-  await vm.mount("/tmp/artiq/repository", fs);
+  await useRepository();
 
   const master = await vm.spawn("sh", [
     "-c",

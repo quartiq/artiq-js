@@ -1,4 +1,5 @@
-import type { KernelHandle } from "unkernel/web";
+import { type KernelHandle, MemoryFs } from "unkernel/web";
+import { useRepository } from "../artiq_master.js";
 import { connect } from "../proxy.js";
 
 export const smoke = async (
@@ -109,4 +110,37 @@ PY
     clearTimeout(timeout);
     channel.close();
   }
+};
+
+export const repository = async (
+  vm: KernelHandle,
+  log: (message: string) => void,
+) => {
+  const replacement = new MemoryFs();
+  replacement.writeFile("repository.txt", "local");
+
+  const expectRepository = async (expected: string) => {
+    const result = await vm.exec("cat", [
+      "/tmp/artiq/repository/repository.txt",
+    ]);
+
+    if (result.exitCode !== 0) throw new Error(result.stderr);
+    if (result.stdout !== expected) {
+      throw new Error(
+        `Expected repository ${expected}, received ${result.stdout}`,
+      );
+    }
+  };
+
+  await expectRepository("master");
+
+  try {
+    await useRepository(replacement);
+    await expectRepository("local");
+  } finally {
+    await useRepository();
+  }
+
+  await expectRepository("master");
+  log("PASS: repository switching restores the master repository");
 };

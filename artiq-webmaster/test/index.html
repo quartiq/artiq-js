@@ -6,7 +6,7 @@
 
 <script type="module">
   import { vm, run } from "../dist/artiq_master.js";
-  import { smoke } from "../dist/test/browser.js";
+  import { smoke, repository } from "../dist/test/browser.js";
 
   const output = document.querySelector("#output");
 
@@ -22,8 +22,12 @@
   log("Booting…");
 
   try {
-    await run("/runtime.bin", log);
+    await run("/runtime.bin", log, {
+      "repository.txt": "master",
+    });
     window.vm = vm;
+
+    await repository(vm, log);
     await smoke(vm, log);
   } catch (error) {
     log(error.stack ?? String(error));
