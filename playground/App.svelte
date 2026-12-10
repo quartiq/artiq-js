@@ -1,12 +1,10 @@
 <script>
   import { setContext } from "svelte";
   import Views from "artiq-web/src/views.svelte";
-  import Console from "./Console.svelte";
-  import { consoleState } from "./console.svelte.js";
   import Session from "artiq-web/src/views/applets/Session.svelte";
 
   let route = $state(location.href);
-  let path = $derived("/" + (new URL(route).searchParams.get("view") || "applets"));
+  let path = $derived("/" + (new URL(route).searchParams.get("view") || "repository"));
 
   function navigate(next) {
     history.pushState(null, "", next);
@@ -46,12 +44,8 @@
   onhashchange={() => (route = location.href)}
 />
 
-{#if consoleState.ready}
-  <Session />
+<Session />
 
-  {#key route}
-    <Views {path} />
-  {/key}
-{:else}
-  <Console />
-{/if}
+{#key route}
+  <Views {path} />
+{/key}
