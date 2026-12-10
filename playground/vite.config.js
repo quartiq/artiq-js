@@ -1,6 +1,7 @@
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 
 export default {
+  base: "./",
   publicDir: "../artiq-webmaster/public",
   server: {
     port: 8082,
