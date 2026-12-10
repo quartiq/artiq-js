@@ -11,6 +11,10 @@
     "./proxy": {
       "types": "./dist/proxy.d.ts",
       "default": "./dist/proxy.js"
+    },
+    "./directory": {
+      "types": "./dist/directory.d.ts",
+      "default": "./dist/directory.js"
     }
   },
   "files": [
