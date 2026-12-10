@@ -45,7 +45,10 @@ export const directoryFs = (root: FileSystemDirectoryHandle): Fs => {
     try {
       return await parent.getFileHandle(name);
     } catch (error) {
-      if (!(error instanceof DOMException) || error.name !== "TypeMismatchError") {
+      if (
+        !(error instanceof DOMException) ||
+        error.name !== "TypeMismatchError"
+      ) {
         throw error;
       }
 
@@ -99,10 +102,11 @@ export const directoryFs = (root: FileSystemDirectoryHandle): Fs => {
         return {
           getattr: () => attributes(file),
           read: (offset, length) =>
-            access(async () =>
-              new Uint8Array(
-                await file.slice(offset, offset + length).arrayBuffer(),
-              ),
+            access(
+              async () =>
+                new Uint8Array(
+                  await file.slice(offset, offset + length).arrayBuffer(),
+                ),
             ),
         };
       }),
