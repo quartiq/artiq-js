@@ -20,7 +20,7 @@ const repository = Object.fromEntries(
 
 try {
   log("Booting…");
-  await run("/runtime.bin", log, repository);
+  await run("./runtime.bin", log, repository);
   window.vm = vm;
 
   log("Playground master ready");
