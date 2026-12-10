@@ -42,7 +42,7 @@
 -);
 +const empty = (): RootNode => ({
 +  name: "root",
-+  policy: { allowCreation: true, allowVisCtrl: false },
++  policy: { allowCreation: true, allowVisCtrl: true },
 +  expanded: true,
 +  children: [],
 +});
