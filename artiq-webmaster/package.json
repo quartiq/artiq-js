@@ -1,0 +1,55 @@
+{
+  "name": "artiq-webmaster",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/artiq_master.d.ts",
+      "default": "./dist/artiq_master.js"
+    },
+    "./proxy": {
+      "types": "./dist/proxy.d.ts",
+      "default": "./dist/proxy.js"
+    },
+    "./directory": {
+      "types": "./dist/directory.d.ts",
+      "default": "./dist/directory.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepare": "npm run build",
+    "runtime": "mkdir -p build public && nix --extra-experimental-features 'nix-command flakes' build --accept-flake-config .#bundle -o build/runtime && install -m 644 build/runtime public/runtime.bin",
+    "pretest": "test -f public/runtime.bin && if [ -d test/runtime ]; then find test/runtime -type d -exec chmod u+w {} + && rm -rf test/runtime; fi && mkdir -p test/runtime && tar -xJf public/runtime.bin -C test/runtime",
+    "test": "npm run build && node --test test/*.test.ts",
+    "predev": "npm run build",
+    "dev": "vite",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint \"*.ts\" \"test/*.ts\" eslint.config.mjs --max-warnings=0"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "unkernel": "0.3.0-261130-3ef745b",
+    "xz-decompress": "^0.2.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "globals": "^17.15.0",
+    "playwright": "^1.65.2",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.0"
+  }
+}

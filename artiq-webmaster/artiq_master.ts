@@ -1,0 +1,123 @@
+import { createKernel, MemoryFs, type Fs, type Mount } from "unkernel/web";
+import { decompress } from "./xz.js";
+
+export const vm = await createKernel();
+
+const repositoryPath = "/tmp/artiq/repository";
+const masterRepository = new MemoryFs();
+let repositoryMount: Mount | undefined;
+
+export const useRepository = async (fs: Fs = masterRepository) => {
+  await repositoryMount?.unmount();
+  repositoryMount = await vm.mount(repositoryPath, fs);
+};
+
+export const run = async (
+  runtimeUrl: string,
+  log: (message: string) => void = console.log,
+  repository: Record<string, string> = {},
+) => {
+  const uname = await vm.exec("uname", ["-a"]);
+  if (uname.exitCode !== 0) throw new Error(uname.stderr);
+  log(uname.stdout);
+
+  log("Loading ARTIQ runtime…");
+
+  const downloadStarted = performance.now();
+  const response = await fetch(runtimeUrl);
+  if (!response.ok) throw new Error(`Runtime download: ${response.status}`);
+  if (!response.body) throw new Error("Runtime download has no body");
+  const compressed = response.body.pipeThrough(
+    new TransformStream({
+      transform: (chunk, controller) => {
+        controller.enqueue(chunk);
+      },
+      flush: () => {
+        const seconds = (performance.now() - downloadStarted) / 1000;
+        log(`Download stream consumed in ${seconds.toFixed(2)} s`);
+      },
+    }),
+  );
+
+  const unpack = await vm.spawn("tar", ["-xf", "-", "-C", "/"], {
+    pty: false,
+  });
+
+  const decompressionStarted = performance.now();
+  const [, stdout, stderr, ended] = await Promise.all([
+    decompress(compressed, unpack.stdin).then(() => {
+      const seconds = (performance.now() - decompressionStarted) / 1000;
+      log(`Decompression stream finished in ${seconds.toFixed(2)} s`);
+    }),
+    new Response(unpack.stdout).text(),
+    new Response(unpack.stderr).text(),
+    unpack.ended,
+  ]);
+
+  if (ended.type !== "exit" || ended.code !== 0) {
+    throw new Error(`Runtime extraction failed: ${stderr || stdout}`);
+  }
+  log("Runtime extracted");
+
+  const result = await vm.exec("sh", [
+    "-c",
+    `
+    mkdir -p /opt
+    ln -s "$(cat /environment)" /opt/artiq
+    /opt/artiq/bin/python -c \
+      'import artiq, numpy; print("ARTIQ", artiq.__version__); print("NumPy", numpy.__version__)'
+  `,
+  ]);
+
+  if (result.exitCode !== 0) throw new Error(result.stderr);
+  log(result.stdout);
+
+  Object.entries(repository).forEach(([name, source]) => {
+    masterRepository.writeFile(name, source);
+  });
+
+  await useRepository();
+
+  const master = await vm.spawn("sh", [
+    "-c",
+    `
+    echo '127.0.0.1 localhost' >> /etc/hosts
+    mkdir -p /tmp/artiq/repository
+    echo 'device_db = {}' > /tmp/artiq/device_db.py
+    export PATH="/opt/artiq/bin:$PATH"
+    cd /tmp/artiq
+    exec artiq_master
+  `,
+  ]);
+
+  await new Promise<void>((resolve, reject) => {
+    const decoder = new TextDecoder();
+    let pending = "";
+
+    master.output
+      .pipeTo(
+        new WritableStream<Uint8Array>({
+          write: (chunk) => {
+            pending += decoder.decode(chunk, { stream: true });
+            const lines = pending.split("\n");
+            pending = lines.pop() ?? "";
+
+            for (const line of lines) {
+              log(line);
+              if (line.includes("ARTIQ master is now ready.")) resolve();
+            }
+          },
+          close: () => {
+            pending += decoder.decode();
+            if (pending) log(pending);
+          },
+        }),
+      )
+      .then(
+        () => reject(new Error("Master exited before becoming ready")),
+        reject,
+      );
+  });
+
+  return vm;
+};

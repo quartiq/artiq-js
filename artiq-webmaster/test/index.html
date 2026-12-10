@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>ARTIQ webmaster</title>
+<progress id="busy"></progress>
+<pre id="output"></pre>
+
+<script type="module">
+  import { vm, run } from "../dist/artiq_master.js";
+  import { smoke, repository } from "../dist/test/browser.js";
+
+  const output = document.querySelector("#output");
+
+  const started = performance.now();
+
+  const log = (text) => {
+    for (const line of String(text).trimEnd().split(/\r?\n/)) {
+      const time = ((performance.now() - started) / 1000).toFixed(3);
+      output.textContent += `[${time.padStart(9)}] ${line}\n`;
+    }
+  };
+
+  log("Booting…");
+
+  try {
+    await run("/runtime.bin", log, {
+      "repository.txt": "master",
+    });
+    window.vm = vm;
+
+    await repository(vm, log);
+    await smoke(vm, log);
+  } catch (error) {
+    log(error.stack ?? String(error));
+  } finally {
+    document.querySelector("#busy").hidden = true;
+  }
+</script>
