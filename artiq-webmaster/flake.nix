@@ -87,7 +87,7 @@
           "artiq.experiment"
         ];
 
-        patches = [ ./patches/lazy-compiler-imports.patch ];
+        patches = [ ./patches/worker-diagnostics.patch ];
       };
 
       environment = pkgs.buildEnv {
