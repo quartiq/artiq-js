@@ -91,3 +91,55 @@ jobs:
 
       - name: Test dataset create, update and delete
         run: bash artiq-js/test/smoke.sh
+
+  webmaster:
+    name: Webmaster checks and integration tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    defaults:
+      run:
+        working-directory: artiq-webmaster
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: artiq-webmaster/package-lock.json
+
+      - name: Install and compile
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Enable ARM builds
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            extra-platforms = aarch64-linux
+            max-jobs = 1
+            cores = 2
+            extra-substituters = https://nixbld.m-labs.hk
+            extra-trusted-public-keys = nixbld.m-labs.hk-1:5aSRVA5b320xbNvu30tqxVPXpld73bhtOeH6uAjRyHc=
+
+      - name: Build runtime
+        run: npm run runtime
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Test runtime and browser
+        run: npm test

@@ -1,0 +1,12 @@
+- Initial runtime: 481 MiB gzip.
+- Remove explicit LLVM/LLD packages: 269 MiB gzip (−212 MiB).
+- Exclude static libpython archive: 230 MiB gzip (−39 MiB).
+- Defer compiler imports and remove llvmlite: 180 MiB gzip (−50 MiB).
+- Switch compression to XZ: 91 MiB (−89 MiB).
+- Exclude NumPy/SciPy tests: 81 MiB XZ (−10 MiB).
+- Single-target OpenBLAS: 75 MiB XZ (−6 MiB); reverted due to build cost.
+- Remove SciPy and restore standard OpenBLAS: 66 MiB XZ; isolated SciPy saving unmeasured.
+- Boot without Debian: avoids a separate 74 MiB image download.
+- Pending: NumPy without external BLAS/LAPACK; saving unmeasured, rebuild required.
+- Pending: trim unused Python files; approximately 16 MiB extracted, compressed saving unmeasured.
+- Pending: investigate duplicated numerical libraries, minimal CPython packaging and musl; savings unmeasured.

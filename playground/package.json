@@ -1,0 +1,22 @@
+{
+  "name": "artiq-playground",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "artiq-web": "file:../artiq-web",
+    "artiq-webmaster": "file:../artiq-webmaster",
+    "sipyco-js": "file:../sipyco-js",
+    "svelte": "^5.59.2"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.1"
+  },
+  "scripts": {
+    "runtime": "npm --prefix ../artiq-webmaster run runtime",
+    "setup": "sh setup.sh",
+    "postinstall": "npm run setup",
+    "dev": "vite"
+  }
+}

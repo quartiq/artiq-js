@@ -1,0 +1,151 @@
+--- /dev/null
++++ b/artiq-web/src/views/repository.svelte
+@@ -0,0 +1,148 @@
++<script lang="ts">
++  import { onMount } from "svelte";
++  import * as sync_struct from "sipyco-js/sync_struct";
++  import * as pc_rpc from "sipyco-js/pc_rpc";
++  import type { Dict } from "sipyco-js/pyon";
++  import "../table.css";
++
++  type Experiment = {
++    file: string;
++    class_name: string;
++    scheduler_defaults?: {
++      pipeline_name?: string;
++      priority?: number;
++      due_date?: number | null;
++      flush?: boolean;
++    };
++  };
++
++  let experiments = $state<Array<Experiment & { name: string }>>([]);
++  let loading = $state(true);
++  let submitting = $state<string | null>(null);
++  let message = $state("");
++  let error = $state("");
++
++  onMount(() => {
++    let active = true;
++
++    const { store, stop } = sync_struct.from<Dict<string, Experiment>>({
++      masterHostname: "localhost",
++      notifierName: "explist",
++      onReceive: async () => {
++        const { struct } = await store;
++        if (!active) return;
++
++        experiments = Array.from(struct, ([name, experiment]) => ({
++          name,
++          ...experiment,
++          scheduler_defaults: { ...experiment.scheduler_defaults },
++        })).sort((a, b) => a.name.localeCompare(b.name));
++
++        loading = false;
++      },
++    });
++
++    return () => {
++      active = false;
++      stop();
++    };
++  });
++
++  async function run(experiment: Experiment & { name: string }) {
++    submitting = experiment.name;
++    message = "";
++    error = "";
++
++    const defaults = experiment.scheduler_defaults;
++
++    try {
++      const response = await pc_rpc.from<number | null>({
++        masterHostname: "localhost",
++        targetName: "schedule",
++        methodName: "submit",
++        kwargs: {
++          pipeline_name: defaults?.pipeline_name ?? "main",
++          priority: defaults?.priority ?? 0,
++          due_date: defaults?.due_date ?? null,
++          flush: defaults?.flush ?? false,
++          expid: {
++            file: experiment.file,
++            class_name: experiment.class_name,
++            repo_rev: null,
++            arguments: {},
++            log_level: 20,
++          },
++        },
++        onError: (reason) => {
++          error = reason;
++        },
++      });
++
++      if (!response) {
++        error ||= "Submission failed.";
++      } else if (response.ret === null) {
++        error = "The scheduler has stopped.";
++      } else {
++        message = `Submitted ${experiment.name} — RID ${response.ret}`;
++      }
++    } catch (reason) {
++      error = reason instanceof Error ? reason.message : String(reason);
++    } finally {
++      submitting = null;
++    }
++  }
++</script>
++
++<section>
++  <p>Run experiments with their default arguments.</p>
++
++  <table class="data-table">
++    <thead>
++      <tr>
++        <th scope="col">Experiment</th>
++        <th scope="col">File</th>
++        <th scope="col">Action</th>
++      </tr>
++    </thead>
++    <tbody>
++      {#each experiments as experiment (experiment.name)}
++        <tr>
++          <th scope="row">{experiment.name}</th>
++          <td>{experiment.file}</td>
++          <td>
++            <button
++              class="button"
++              disabled={submitting !== null}
++              onclick={() => run(experiment)}
++            >
++              {submitting === experiment.name ? "Submitting…" : "Run"}
++            </button>
++          </td>
++        </tr>
++      {:else}
++        <tr>
++          <td colspan="3">
++            {loading ? "Loading experiments…" : "No experiments discovered yet."}
++          </td>
++        </tr>
++      {/each}
++    </tbody>
++  </table>
++
++  {#if message}
++    <p role="status">{message}</p>
++  {/if}
++
++  {#if error}
++    <p role="alert">{error}</p>
++  {/if}
++</section>
++
++<style>
++  section {
++    padding: 1rem;
++    display: grid;
++    gap: 1rem;
++    justify-items: start;
++  }
++</style>

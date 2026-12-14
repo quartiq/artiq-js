@@ -1,0 +1,138 @@
+--- a/artiq-web/src/views.svelte
++++ b/artiq-web/src/views.svelte
+@@ -13,18 +13,27 @@
+   import "./inputs.css";
+   import "./buttons.css";
+ 
++  let {
++    path = location.pathname,
++    navigate,
++  }: {
++    path?: string;
++    navigate?: (path: string) => void;
++  } = $props();
++
+   const views = import.meta.glob<{ default: Component }>("./views/*.svelte");
+-  const names = Object.keys(views).map((path) =>
+-    path.slice("./views/".length, -".svelte".length),
++
++  const names = Object.keys(views).map((file) =>
++    file.slice("./views/".length, -".svelte".length),
+   );
+ 
+-  const load = views[`./views/${location.pathname.slice(1)}.svelte`];
++  const load = $derived(views[`./views/${path.slice(1)}.svelte`]);
+ 
+   let failed = $state(false);
+   onMount(() => net.onChange((status) => (failed = status === "failed")));
+ </script>
+ 
+-<Navigation {names} />
++<Navigation {names} {path} {navigate} />
+ 
+ <main>
+   {#if load}
+--- a/artiq-web/src/Navigation.svelte
++++ b/artiq-web/src/Navigation.svelte
+@@ -1,7 +1,15 @@
+ <script lang="ts">
+   import logo from "./assets/artiq.svg";
+ 
+-  let { names }: { names: string[] } = $props();
++  let {
++    names,
++    path = location.pathname,
++    navigate,
++  }: {
++    names: string[];
++    path?: string;
++    navigate?: (path: string) => void;
++  } = $props();
+ </script>
+ 
+ <nav>
+@@ -9,7 +17,20 @@
+   {#each names as name}
+     <a
+       href={`/${name}`}
+-      aria-current={location.pathname === `/${name}` ? "page" : undefined}
++      aria-current={path === `/${name}` ? "page" : undefined}
++      onclick={(event) => {
++        if (
++          !navigate ||
++          event.button !== 0 ||
++          event.ctrlKey ||
++          event.metaKey ||
++          event.shiftKey ||
++          event.altKey
++        ) return;
++
++        event.preventDefault();
++        navigate(`/${name}`);
++      }}
+       >{name}</a
+     >
+   {/each}
+--- a/artiq-web/src/table.css
++++ b/artiq-web/src/table.css
+@@ -1,21 +1,21 @@
+-table {
++table.data-table {
+   border-collapse: collapse;
+   border: 2px solid gray;
+ }
+ 
+-thead {
++.data-table thead {
+   background-color: lightblue;
+ }
+ 
+-tbody > tr:nth-of-type(even) {
++.data-table tbody > tr:nth-of-type(even) {
+   background-color: gainsboro;
+ }
+ 
+-th,
+-td {
++.data-table th,
++.data-table td {
+   border: 1px solid gray;
+ }
+ 
+-table input:not([type]) {
++.data-table input:not([type]) {
+   background-color: transparent;
+ }
+--- a/artiq-web/src/views/datasets.svelte
++++ b/artiq-web/src/views/datasets.svelte
+@@ -20,7 +20,7 @@
+   });
+ </script>
+ 
+-<table>
++<table class="data-table">
+   <thead>
+     <tr>
+       <th scope="col">Keypath</th>
+--- a/artiq-web/src/views/log.svelte
++++ b/artiq-web/src/views/log.svelte
+@@ -29,7 +29,7 @@
+   );
+ </script>
+ 
+-<table>
++<table class="data-table">
+   <thead>
+     <tr>
+       <th scope="col">Level</th>
+--- a/artiq-web/src/views/schedule.svelte
++++ b/artiq-web/src/views/schedule.svelte
+@@ -35,7 +35,7 @@
+   });
+ </script>
+ 
+-<table>
++<table class="data-table">
+   <thead>
+     <tr>
+       <th scope="col">RID</th>
