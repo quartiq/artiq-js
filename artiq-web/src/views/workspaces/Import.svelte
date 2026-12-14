@@ -68,7 +68,12 @@
 </script>
 
 <form onsubmit={submit}>
-  <input type="text" placeholder="New/import workspace name" bind:value={name} required />
+  <input
+    type="text"
+    placeholder="New/import workspace name"
+    bind:value={name}
+    required
+  />
   <button class="button" type="submit">New</button>
   <button class="button" type="submit" value="import">Import</button>
 </form>
