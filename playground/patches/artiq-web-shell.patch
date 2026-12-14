@@ -1,23 +1,14 @@
 --- a/artiq-web/src/views.svelte
 +++ b/artiq-web/src/views.svelte
-@@ -13,18 +13,27 @@
+@@ -13,18 +13,20 @@
    import "./inputs.css";
    import "./buttons.css";
  
-+  let {
-+    path = location.pathname,
-+    navigate,
-+  }: {
-+    path?: string;
-+    navigate?: (path: string) => void;
-+  } = $props();
++  let { path }: { path: string } = $props();
 +
    const views = import.meta.glob<{ default: Component }>("./views/*.svelte");
--  const names = Object.keys(views).map((path) =>
--    path.slice("./views/".length, -".svelte".length),
-+
-+  const names = Object.keys(views).map((file) =>
-+    file.slice("./views/".length, -".svelte".length),
+   const names = Object.keys(views).map((path) =>
+     path.slice("./views/".length, -".svelte".length),
    );
  
 -  const load = views[`./views/${location.pathname.slice(1)}.svelte`];
@@ -28,48 +19,29 @@
  </script>
  
 -<Navigation {names} />
-+<Navigation {names} {path} {navigate} />
++<Navigation {names} {path} />
  
  <main>
    {#if load}
 --- a/artiq-web/src/Navigation.svelte
 +++ b/artiq-web/src/Navigation.svelte
-@@ -1,7 +1,15 @@
+@@ -1,7 +1,8 @@
  <script lang="ts">
    import logo from "./assets/artiq.svg";
++  import { viewUrl } from "@playground/viewUrl";
  
 -  let { names }: { names: string[] } = $props();
-+  let {
-+    names,
-+    path = location.pathname,
-+    navigate,
-+  }: {
-+    names: string[];
-+    path?: string;
-+    navigate?: (path: string) => void;
-+  } = $props();
++  let { names, path }: { names: string[]; path: string } = $props();
  </script>
  
  <nav>
-@@ -9,7 +17,20 @@
+@@ -9,7 +10,7 @@
    {#each names as name}
      <a
-       href={`/${name}`}
+-      href={`/${name}`}
++      href={viewUrl(name).href}
 -      aria-current={location.pathname === `/${name}` ? "page" : undefined}
 +      aria-current={path === `/${name}` ? "page" : undefined}
-+      onclick={(event) => {
-+        if (
-+          !navigate ||
-+          event.button !== 0 ||
-+          event.ctrlKey ||
-+          event.metaKey ||
-+          event.shiftKey ||
-+          event.altKey
-+        ) return;
-+
-+        event.preventDefault();
-+        navigate(`/${name}`);
-+      }}
        >{name}</a
      >
    {/each}
