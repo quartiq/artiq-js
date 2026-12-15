@@ -4,6 +4,8 @@
   import * as dbio from "./dbio";
   import Import from "./workspaces/Import.svelte";
 
+  import { workspace, selectWorkspace } from "./workspaces/workspace.svelte";
+
   const target = "/applets";
   let keys: dbio.Key[] = $state([]);
 
@@ -28,7 +30,7 @@
     const root = dbio.read<RootNode>(key);
     const json = JSON.stringify(root, null, 2);
     const data = new Blob([json], { type: "application/json" });
-    const name = `${key.name.slice(1) || "default"}.json`;
+    const name = `${key.name || "default"}.json`;
     dl(name, data);
   };
 
@@ -39,17 +41,25 @@
 </script>
 
 <section>
-  <Import {target} onimport={refresh} />
+  <Import {target} onchange={refresh} />
 
   <ul>
     {#each keys as k (k.name)}
       <li>
-        <a href={target + k.name}>
-          {#if k.name}<span>{k.name}</span>{:else}<i>(default)</i>{/if}
-        </a>
+        <button
+          class="name"
+          aria-pressed={workspace.name === k.name}
+          onclick={() => selectWorkspace(k.name)}
+        >
+          {#if k.name}
+            <span>{k.name}</span>
+          {:else}
+            <i>(default)</i>
+          {/if}
+        </button>
         <button onclick={() => out(k)}>Export</button>
         <button
-          disabled={location.pathname === target && location.hash === k.name}
+          disabled={workspace.name === k.name}
           onclick={() => {
             dbio.remove(k);
             refresh();
@@ -82,9 +92,8 @@
     border-top: 1px solid var(--color-bg-beta);
   }
 
-  a {
+  .name {
     color: inherit;
-    text-decoration: none;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -94,7 +103,6 @@
     color: var(--color-fg-beta);
   }
 
-  a:hover,
   button:hover {
     text-decoration: underline;
   }

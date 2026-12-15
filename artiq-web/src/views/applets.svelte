@@ -3,7 +3,8 @@
 
   import * as datasets from "./applets/datasets.svelte";
   import * as ccb from "./applets/ccb";
-  import { leafFrom, newLeaf, write } from "./applets/tree.svelte";
+  import { leafFrom, newLeaf } from "./applets/tree.svelte";
+  import { write } from "./applets/workspaces/workspace.svelte";
   import * as permission from "./applets/permission";
 
   import SplitPane from "../SplitPane.svelte";
@@ -52,8 +53,6 @@
     return ccb.listen();
   });
 </script>
-
-<svelte:window onhashchange={() => window.location.reload()} />
 
 {#if readOnly}
   <section class="readonly">

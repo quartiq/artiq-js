@@ -1,12 +1,13 @@
 <script lang="ts">
   import * as dbio from "../dbio";
+  import { selectWorkspace } from "./workspace.svelte";
 
   let {
     target,
-    onimport,
+    onchange,
   }: {
     target: string;
-    onimport: () => void;
+    onchange: () => void;
   } = $props();
 
   let name = $state("");
@@ -16,20 +17,17 @@
   const dest = () => {
     if (!name.trim()) throw new Error("Enter a workspace name.");
 
-    const url = new URL(target, location.origin);
-    url.hash = name.trim();
-
     const key: dbio.Key = {
       appName: "artiq",
       viewType: target,
-      name: url.hash,
+      name: name.trim(),
     };
 
     if (dbio.keys(target).some((existing) => existing.name === key.name)) {
       throw new Error("A workspace with this name already exists.");
     }
 
-    return { url, key };
+    return key;
   };
 
   const submit = (ev: SubmitEvent) => {
@@ -37,11 +35,14 @@
     error = "";
 
     try {
-      const { url } = dest();
+      const key = dest();
+
       if ((ev.submitter as HTMLButtonElement)?.value === "import") {
         fileInput.click();
       } else {
-        location.assign(url.href);
+        selectWorkspace(key.name);
+        name = "";
+        onchange();
       }
     } catch (e) {
       error = e instanceof Error ? e.message : String(e);
@@ -52,7 +53,7 @@
     error = "";
 
     try {
-      const { key } = dest();
+      const key = dest();
       const root = JSON.parse(await file.text());
 
       // FIXME: validation could be stronger than this
@@ -60,7 +61,7 @@
 
       dbio.write(root, key);
       name = "";
-      onimport();
+      onchange();
     } catch (e) {
       error = e instanceof Error ? e.message : String(e);
     }

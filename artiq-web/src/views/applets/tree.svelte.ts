@@ -1,6 +1,5 @@
 import type { LayoutItem } from "@appulsauce/svelte-grid";
 
-import * as dbio from "./dbio";
 import type * as ccb from "./ccb";
 
 export type PolicyKey = "allowCreation" | "allowVisCtrl";
@@ -167,13 +166,11 @@ export const detach = (node: Node): Node => {
   return node;
 };
 
-export const root = $state<RootNode>(
-  dbio.read<RootNode>() ?? {
-    name: "root",
-    policy: { allowCreation: true, allowVisCtrl: false },
-    expanded: true,
-    children: [],
-  },
-);
+export const empty = (): RootNode => ({
+  name: "root",
+  policy: { allowCreation: true, allowVisCtrl: false },
+  expanded: true,
+  children: [],
+});
 
-export const write: () => void = () => dbio.write<RootNode>(root);
+export const root = $state<RootNode>(empty());
