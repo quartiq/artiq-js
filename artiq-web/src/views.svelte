@@ -18,13 +18,31 @@
     path.slice("./views/".length, -".svelte".length),
   );
 
-  const load = views[`./views/${location.pathname.slice(1)}.svelte`];
+  if (location.pathname === "/") {
+    history.replaceState(
+      null,
+      "",
+      "/applets" + location.search + location.hash,
+    );
+  }
+
+  let path = $state(location.pathname);
+
+  const navigate = (next: string) => {
+    if (next === path) return;
+    history.pushState(null, "", next);
+    path = next;
+  };
+
+  const load = $derived(views[`./views/${path.slice(1)}.svelte`]);
 
   let failed = $state(false);
   onMount(() => net.onChange((status) => (failed = status === "failed")));
 </script>
 
-<Navigation {names} />
+<svelte:window onpopstate={() => (path = location.pathname)} />
+
+<Navigation {names} {path} {navigate} />
 
 <main>
   {#if load}

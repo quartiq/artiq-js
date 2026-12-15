@@ -1,17 +1,26 @@
 <script lang="ts">
   import logo from "./assets/artiq.svg";
 
-  let { names }: { names: string[] } = $props();
+  let {
+    names,
+    path,
+    navigate,
+  }: {
+    names: string[];
+    path: string;
+    navigate: (path: string) => void;
+  } = $props();
 </script>
 
 <nav>
   <img src={logo} alt="ARTIQ" />
   {#each names as name}
-    <a
-      href={`/${name}`}
-      aria-current={location.pathname === `/${name}` ? "page" : undefined}
-      >{name}</a
+    <button
+      aria-current={path === `/${name}` ? "page" : undefined}
+      onclick={() => navigate(`/${name}`)}
     >
+      {name}
+    </button>
   {/each}
 </nav>
 
@@ -21,13 +30,13 @@
     background: var(--color-bg-beta);
   }
 
-  a {
+  button {
     padding: 0.65rem 1.25rem;
     color: inherit;
     text-decoration: none;
   }
 
-  a[aria-current="page"] {
+  button[aria-current="page"] {
     font-weight: bold;
     background: var(--color-bg-alpha);
   }
