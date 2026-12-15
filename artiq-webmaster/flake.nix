@@ -75,9 +75,12 @@
         ]);
 
         # Experiment workers must inherit the combined Python environment.
-        makeWrapperArgs = [
-          ''--run 'if [ -n "$NIX_PYTHONPREFIX" ]; then export PATH="$NIX_PYTHONPREFIX/bin:$PATH"; fi' ''
-        ];
+        preFixup = ''
+          makeWrapperArgs=(
+            --run
+            'if [ -n "$NIX_PYTHONPREFIX" ]; then export PATH="$NIX_PYTHONPREFIX/bin:$PATH"; fi'
+          )
+        '';
 
         # Upstream's full suite also requires its compiler test support library.
         doCheck = false;
@@ -86,8 +89,6 @@
           "artiq.master.worker_impl"
           "artiq.experiment"
         ];
-
-        patches = [ ./patches/lazy-compiler-imports.patch ];
       };
 
       environment = pkgs.buildEnv {

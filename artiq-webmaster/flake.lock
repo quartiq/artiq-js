@@ -15,11 +15,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1790764873,
-        "narHash": "sha256-OXMmEPPfE/vvBBY5RRs+cABiZiOskCGHE4o7j3MJ/i0=",
+        "lastModified": 1796282212,
+        "narHash": "sha256-tWn3Pa0MWSZ6JWMEA6YQAW204GPbkxpZBbsg2vjJQTc=",
         "ref": "refs/heads/master",
-        "rev": "270ff767bd2e5551e982074c5c1c910b3b5789a6",
-        "revCount": 71,
+        "rev": "652bb6049d8bd290d92a627d331ed91fe7dd16c5",
+        "revCount": 73,
         "type": "git",
         "url": "https://git.m-labs.hk/M-Labs/artiq-comtools.git"
       },
@@ -72,11 +72,11 @@
         "src-pythonparser": "src-pythonparser"
       },
       "locked": {
-        "lastModified": 1795152698,
-        "narHash": "sha256-htosf3wy2KoOyPglzG8TZ+t2w/aw5thPcrxtNO35IHg=",
+        "lastModified": 1796925805,
+        "narHash": "sha256-ssbhz889BZhugEt3SzMecWm/T/LH8VIVDHTp8ggbky0=",
         "ref": "release-9",
-        "rev": "3044e01896c605001264e46bdcce4e42a314ce00",
-        "revCount": 9702,
+        "rev": "70ec70dc4664d758e235adf0e90009b8015405f9",
+        "revCount": 9709,
         "type": "git",
         "url": "https://git.m-labs.hk/M-Labs/artiq.git"
       },
@@ -378,16 +378,16 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1790870687,
-        "narHash": "sha256-yNMwoLrMFI5dS7NZsrQAMBVyOXjQ5uXFDLHjh//OAK4=",
+        "lastModified": 1796208495,
+        "narHash": "sha256-G8xrdE/SekvMGFcFUBT6yRhWtfuewfq9tCb70HiSy3k=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "4feb8eb8bf30f323a8a5d285f14ee51d6a7197b1",
+        "rev": "ddb397fda8b255035d717e1d2b9170f57a8edfc7",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
-        "ref": "nixos-26.05",
+        "ref": "nixos-26.11",
         "repo": "nixpkgs",
         "type": "github"
       }
