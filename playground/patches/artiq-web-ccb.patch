@@ -1,20 +1,20 @@
 --- a/artiq-web/src/views/applets.svelte
 +++ b/artiq-web/src/views/applets.svelte
-@@ -2,9 +2,7 @@
+@@ -2,10 +2,6 @@
    import { onMount } from "svelte";
- 
+
    import * as datasets from "./applets/datasets.svelte";
 -  import * as ccb from "./applets/ccb";
--  import { leafFrom, newLeaf, read, write } from "./applets/tree.svelte";
+-  import { leafFrom, newLeaf } from "./applets/tree.svelte";
+-  import { write } from "./applets/workspaces/workspace.svelte";
 -  import * as permission from "./applets/permission";
-+  import { read } from "./applets/tree.svelte";
- 
+
    import SplitPane from "../SplitPane.svelte";
    import Grid from "./applets/Grid.svelte";
-@@ -12,46 +10,10 @@
- 
+@@ -13,45 +9,7 @@
+
    const readOnly = new URLSearchParams(window.location.search).has("readonly");
- 
+
 -  const create_applet = (args: ccb.CreateArgs) => {
 -    if (!permission.granted("allowCreation", args)) return;
 -
@@ -37,11 +37,10 @@
 -    });
 -  };
 -
-   read();
 -  $effect(() => write());
- 
+-
    onMount(datasets.listen);
- 
+-
 -  onMount(() => {
 -    ccb.handleFuncs({
 -      create_applet,
@@ -56,7 +55,7 @@
 -    return ccb.listen();
 -  });
  </script>
- 
+
  {#if readOnly}
 --- /dev/null
 +++ b/artiq-web/src/views/applets/Session.svelte
@@ -64,7 +63,8 @@
 +<script lang="ts">
 +  import { onMount } from "svelte";
 +  import * as ccb from "./ccb";
-+  import { leafFrom, newLeaf, read, write } from "./tree.svelte";
++  import { leafFrom, newLeaf } from "./tree.svelte";
++  import { write } from "./workspaces/workspace.svelte";
 +  import * as permission from "./permission";
 +
 +  const create_applet = (args: ccb.CreateArgs) => {
@@ -89,7 +89,6 @@
 +    });
 +  };
 +
-+  read();
 +  $effect(() => write());
 +
 +  onMount(() => {
@@ -106,15 +105,3 @@
 +    return ccb.listen();
 +  });
 +</script>
---- a/artiq-web/src/views/applets/tree.svelte.ts
-+++ b/artiq-web/src/views/applets/tree.svelte.ts
-@@ -179,6 +179,9 @@
- let workspace: dbio.Key;
- 
- export const read = (): void => {
-+  if (workspace?.name === location.hash) return;
-+  if (workspace) write();
-+
-   workspace = {
-     appName: "artiq",
-     viewType: "/applets",
