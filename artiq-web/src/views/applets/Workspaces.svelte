@@ -45,7 +45,7 @@
 
   <ul>
     {#each keys as k (k.name)}
-      <li>
+      <li class:selected={workspace.name === k.name}>
         <button
           class="name"
           aria-pressed={workspace.name === k.name}
@@ -71,12 +71,8 @@
 </section>
 
 <style>
-  section {
-    max-width: 36rem;
-    padding: 1rem;
-  }
-
   ul {
+    margin: 0.5rem 0 0;
     padding: 0;
   }
 
@@ -85,25 +81,30 @@
     grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 0.5rem;
-    padding-block: 0.5rem;
+    padding-inline: 0.5rem;
   }
 
-  li + li {
-    border-top: 1px solid var(--color-bg-beta);
+  li:hover {
+    background: var(--color-bg-beta);
+  }
+
+  li.selected {
+    background: color-mix(in srgb, Highlight 20%, var(--color-bg-alpha));
   }
 
   .name {
-    color: inherit;
+    padding-block: 0.25rem;
+    text-align: left;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
-  button {
+  button:not(.name) {
     color: var(--color-fg-beta);
   }
 
-  button:hover {
-    text-decoration: underline;
+  button:enabled {
+    cursor: pointer;
   }
 </style>

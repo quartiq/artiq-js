@@ -3,11 +3,15 @@ import * as dbio from "../dbio";
 
 const k = "artiq.applets.workspace";
 const latest = localStorage.getItem(k) ?? "";
+const keys = dbio.keys("/applets");
 
 export const workspace = $state<dbio.Key>({
   appName: "artiq",
   viewType: "/applets",
-  name: dbio.keys("/applets").some((key) => key.name === latest) ? latest : "",
+  name:
+    keys.find((key) => key.name === latest)?.name ??
+    keys[0]?.name ??
+    "My Workspace",
 });
 
 Object.assign(root, dbio.read<RootNode>(workspace) ?? empty());

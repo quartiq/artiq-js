@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import Icon from "./Icon.svelte";
 
   let {
     title,
@@ -13,6 +14,32 @@
 </script>
 
 <details bind:open>
-  <summary>{title}</summary>
+  <summary>
+    <span class="symbol">
+      <Icon name="chevron-right" rotate={open ? 90 : 0} />
+    </span>
+    {title}
+  </summary>
   {@render children()}
 </details>
+
+<style>
+  summary {
+    display: flex;
+    align-items: center;
+    padding-block: 0.25rem;
+    cursor: pointer;
+  }
+
+  summary:hover {
+    background: var(--color-bg-beta);
+  }
+
+  .symbol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 1.5rem;
+    color: var(--color-fg-beta);
+  }
+</style>

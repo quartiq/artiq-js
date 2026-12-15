@@ -97,6 +97,7 @@
 
 <style>
   form {
+    margin: 0.5rem;
     display: flex;
     gap: 0.5rem;
   }
