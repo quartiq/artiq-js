@@ -61,10 +61,10 @@
   </section>
 {:else}
   <SplitPane>
-    {#snippet left()}
+    {#snippet alpha()}
       <Manager />
     {/snippet}
-    {#snippet right()}
+    {#snippet beta()}
       <Grid />
     {/snippet}
   </SplitPane>

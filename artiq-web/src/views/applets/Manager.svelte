@@ -2,13 +2,17 @@
   import { onDestroy } from "svelte";
   import type { Group } from "./ccb";
   import { root, isLeaf, type Node } from "./tree.svelte";
-  import * as drag from "./manager/drag.svelte";
+  import SplitPane from "../../SplitPane.svelte";
+  import CollapsiblePane from "../../CollapsiblePane.svelte";
 
+  import * as drag from "./manager/drag.svelte";
   import TreeFilter from "./manager/TreeFilter.svelte";
   import LeafRow from "./manager/LeafRow.svelte";
   import BranchRow from "./manager/BranchRow.svelte";
   import RootRow from "./manager/RootRow.svelte";
+  import Workspaces from "./Workspaces.svelte";
 
+  let workspacesOpen = $state(false);
   onDestroy(drag.end);
 </script>
 
@@ -42,18 +46,28 @@
   {/each}
 {/snippet}
 
-<TreeFilter {root}>
-  {#snippet children(matches)}
-    <table>
-      <tbody>
-        <RootRow filtering={matches !== undefined} />
-        {#if matches !== undefined || root.expanded}
-          {@render siblings(root.children, [], 1, matches)}
-        {/if}
-      </tbody>
-    </table>
+<SplitPane vertical collapseBeta={!workspacesOpen}>
+  {#snippet alpha()}
+    <TreeFilter {root}>
+      {#snippet children(matches)}
+        <table>
+          <tbody>
+            <RootRow filtering={matches !== undefined} />
+            {#if matches !== undefined || root.expanded}
+              {@render siblings(root.children, [], 1, matches)}
+            {/if}
+          </tbody>
+        </table>
+      {/snippet}
+    </TreeFilter>
   {/snippet}
-</TreeFilter>
+
+  {#snippet beta()}
+    <CollapsiblePane title="Workspaces" bind:open={workspacesOpen}>
+      <Workspaces />
+    </CollapsiblePane>
+  {/snippet}
+</SplitPane>
 
 <style>
   table {

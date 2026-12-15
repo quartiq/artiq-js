@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as dbio from "../applets/dbio";
+  import * as dbio from "../dbio";
 
   let {
     target,

@@ -2,59 +2,71 @@
   import type { Snippet } from "svelte";
 
   let {
-    left,
-    right,
+    alpha,
+    beta,
+    vertical = false,
+    collapseBeta = false,
   }: {
-    left: Snippet;
-    right: Snippet;
+    alpha: Snippet;
+    beta: Snippet;
+    vertical?: boolean;
+    collapseBeta?: boolean;
   } = $props();
 
-  let width = $state(320);
+  let size = $state(320);
   let dragging = $state(false);
-  let lastx = 0;
+  let last = 0;
 
   let panels: HTMLDivElement;
 
+  const pos = (event: PointerEvent) =>
+    vertical ? event.clientY : event.clientX;
+
   const resize = (value: number) => {
-    const max = Math.max(0, panels.clientWidth - 160);
-    width = Math.max(Math.min(160, max), Math.min(max, value));
+    const extent = vertical ? panels.clientHeight : panels.clientWidth;
+    const max = Math.max(0, extent - 160);
+    size = Math.max(Math.min(160, max), Math.min(max, value));
   };
 </script>
 
 <div
   bind:this={panels}
   class="panels"
-  style:grid-template-columns={`${width}px minmax(0, 1fr)`}
+  class:vertical
+  style:--size={`${size}px`}
+  style:--tracks={collapseBeta
+    ? "minmax(0, 1fr) auto"
+    : `${size}px minmax(0, 1fr)`}
 >
   <section>
-    {@render left()}
+    {@render alpha()}
   </section>
 
   <button
     class="divider"
-    style:left={`${width + 0.5}px`}
     type="button"
     aria-label="Divider"
-    onpointerdown={(event) => {
-      if (event.button !== 0) return;
-      event.preventDefault();
-      event.currentTarget.setPointerCapture(event.pointerId);
-      lastx = event.clientX;
+    hidden={collapseBeta}
+    onpointerdown={(ev) => {
+      if (ev.button !== 0) return;
+      ev.preventDefault();
+      ev.currentTarget.setPointerCapture(ev.pointerId);
+      last = pos(ev);
       dragging = true;
     }}
-    onpointermove={(event) => {
+    onpointermove={(ev) => {
       if (!dragging) return;
-      resize(width + event.clientX - lastx);
-      lastx = event.clientX;
+      resize(size + pos(ev) - last);
+      last = pos(ev);
     }}
-    onpointerup={(event) => {
-      event.currentTarget.releasePointerCapture(event.pointerId);
+    onpointerup={(ev) => {
+      ev.currentTarget.releasePointerCapture(ev.pointerId);
     }}
     onlostpointercapture={() => (dragging = false)}
   ></button>
 
   <section>
-    {@render right()}
+    {@render beta()}
   </section>
 </div>
 
@@ -62,8 +74,14 @@
   .panels {
     position: relative;
     display: grid;
+    grid-template-columns: var(--tracks);
     grid-template-rows: minmax(0, 1fr);
     height: 100%;
+  }
+
+  .panels.vertical {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--tracks);
   }
 
   section {
@@ -76,15 +94,33 @@
     border-left: 1px solid var(--color-bg-beta);
   }
 
+  .vertical > button + section {
+    border-left: 0;
+    border-top: 1px solid var(--color-bg-beta);
+  }
+
   .divider {
-    position: absolute;
-    inset-block: 0;
-    width: 4px;
-    transform: translateX(-50%);
-    z-index: 1;
-    padding: 0;
-    cursor: col-resize;
     touch-action: none;
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--size) + 0.5px);
+    width: 4px;
+    padding: 0;
+    transform: translateX(-50%);
+    cursor: col-resize;
+  }
+
+  .vertical > .divider {
+    top: calc(var(--size) + 0.5px);
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: auto;
+    height: 4px;
+    transform: translateY(-50%);
+    cursor: row-resize;
   }
 
   .divider:hover,

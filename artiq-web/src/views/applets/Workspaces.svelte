@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import type { RootNode } from "./applets/tree.svelte";
-  import * as dbio from "./applets/dbio";
+  import type { RootNode } from "./tree.svelte";
+  import * as dbio from "./dbio";
   import Import from "./workspaces/Import.svelte";
 
   const target = "/applets";
@@ -49,6 +49,7 @@
         </a>
         <button onclick={() => out(k)}>Export</button>
         <button
+          disabled={location.pathname === target && location.hash === k.name}
           onclick={() => {
             dbio.remove(k);
             refresh();
