@@ -25,7 +25,6 @@ apply_patch() {
 }
 
 apply_patch sipyco-js sipyco-transport.patch
-apply_patch artiq-web artiq-web-shell.patch
 apply_patch artiq-web artiq-web-repository.patch
 apply_patch artiq-web artiq-web-ccb.patch
 

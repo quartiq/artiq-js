@@ -20,7 +20,7 @@
   });
 </script>
 
-<table>
+<table class="data-table">
   <thead>
     <tr>
       <th scope="col">Keypath</th>
