@@ -32,16 +32,20 @@ jobs:
         run: npm ci --prefix sipyco-js
 
       - name: Build sipyco-js
-        run: npm run build --prefix sipyco-js
+        run: |
+          npm run check --prefix sipyco-js
+          npm run build --prefix sipyco-js
 
       - name: Test sipyco-js
-        run: npm test --prefix sipyco-js -- --run
+        run: npm test --prefix sipyco-js
 
       - name: Install artiq-js
         run: npm ci --prefix artiq-js
 
       - name: Build artiq-js
-        run: npm run build --prefix artiq-js
+        run: |
+          npm run check --prefix artiq-js
+          npm run build --prefix artiq-js
 
       - name: Install artiq-web and artiq-vscode
         run: |
@@ -55,11 +59,15 @@ jobs:
           npm run format:check --prefix artiq-web
           npm run format:check --prefix artiq-vscode
 
-      - name: Build artiq-web and check types
-        run: npm run build --prefix artiq-web
+      - name: Build artiq-web
+        run: |
+          npm run check --prefix artiq-web
+          npm run build --prefix artiq-web
 
-      - name: Build artiq-vscode and check types
-        run: npm run package --prefix artiq-vscode
+      - name: Build artiq-vscode
+        run: |
+          npm run check --prefix artiq-vscode
+          npm run build --prefix artiq-vscode
 
       - name: Test artiq-vscode
         run: |
@@ -113,6 +121,9 @@ jobs:
       - name: Install and compile
         run: npm ci
 
+      - name: Check types
+        run: npm run check
+
       - name: Check formatting
         run: npm run format:check
 
@@ -136,7 +147,7 @@ jobs:
             extra-trusted-public-keys = nixbld.m-labs.hk-1:5aSRVA5b320xbNvu30tqxVPXpld73bhtOeH6uAjRyHc=
 
       - name: Build runtime
-        run: npm run runtime
+        run: npm run build:runtime
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium

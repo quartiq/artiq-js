@@ -15,8 +15,8 @@
     "vite": "^8.4.1"
   },
   "scripts": {
-    "runtime": "npm --prefix ../artiq-webmaster run runtime",
-    "postinstall": "patch-package --error-on-fail && tsc -p node_modules/sipyco-js/tsconfig.json",
-    "dev": "vite"
+    "build:runtime": "npm --prefix ../artiq-webmaster run build:runtime",
+    "dev": "vite",
+    "postinstall": "patch-package --error-on-fail && tsc -p node_modules/sipyco-js/tsconfig.json"
   }
 }

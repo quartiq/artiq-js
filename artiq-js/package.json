@@ -17,8 +17,9 @@
     }
   },
   "scripts": {
-    "build": "tsc && tsc -p test/tsconfig.json",
-    "watch": "tsc --watch",
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "check": "tsc --noEmit && tsc -p test/tsconfig.json --noEmit",
     "prepare": "npm run build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

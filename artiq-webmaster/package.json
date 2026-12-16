@@ -18,12 +18,13 @@
   ],
   "scripts": {
     "build": "tsc",
+    "build:runtime": "mkdir -p build public && nix --extra-experimental-features 'nix-command flakes' build --accept-flake-config .#bundle -o build/runtime && install -m 644 build/runtime public/runtime.bin",
+    "dev": "vite",
+    "check": "tsc --noEmit",
     "prepare": "npm run build",
-    "runtime": "mkdir -p build public && nix --extra-experimental-features 'nix-command flakes' build --accept-flake-config .#bundle -o build/runtime && install -m 644 build/runtime public/runtime.bin",
     "pretest": "test -f public/runtime.bin && if [ -d test/runtime ]; then find test/runtime -type d -exec chmod u+w {} + && rm -rf test/runtime; fi && mkdir -p test/runtime && tar -xJf public/runtime.bin -C test/runtime",
     "test": "npm run build && node --test test/*.test.ts",
     "predev": "npm run build",
-    "dev": "vite",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint \"*.ts\" \"test/*.ts\" eslint.config.mjs --max-warnings=0"

@@ -18,13 +18,12 @@
     "svelte": "^5.57.1"
   },
   "scripts": {
-    "check-types": "svelte-check --tsconfig tsconfig.json",
-    "build:artiq-web": "vite build",
-    "build": "npm run check-types && npm run build:artiq-web",
-    "watch": "npm-run-all -p watch:*",
-    "watch:sipyco-js": "npm --prefix ../sipyco-js run watch",
-    "watch:artiq-js": "npm --prefix ../artiq-js run watch",
-    "watch:artiq-web": "vite",
+    "build": "vite build",
+    "dev": "npm-run-all -p dev:*",
+    "dev:sipyco-js": "npm --prefix ../sipyco-js run dev",
+    "dev:artiq-js": "npm --prefix ../artiq-js run dev",
+    "dev:artiq-web": "vite",
+    "check": "svelte-check --tsconfig tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint src \"*.{js,mjs,cjs}\" --max-warnings=0"

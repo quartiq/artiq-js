@@ -54,11 +54,13 @@
     "vitest": "^4.1.12"
   },
   "scripts": {
-    "build": "tsc && tsc -p test/tsconfig.json",
-    "watch": "tsc --watch",
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "check": "tsc --noEmit && tsc -p test/tsconfig.json --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint src test \"*.{js,mjs,cjs}\" --max-warnings=0",
-    "test": "vitest --dir test"
+    "test": "vitest run --dir test",
+    "test:watch": "vitest --dir test"
   }
 }
