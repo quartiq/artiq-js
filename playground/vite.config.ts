@@ -1,6 +1,7 @@
+import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 
-export default {
+export default defineConfig({
   publicDir: "../artiq-webmaster/public",
   server: {
     port: 8082,
@@ -18,4 +19,4 @@ export default {
   resolve: {
     dedupe: ["svelte", "sipyco-js"],
   },
-};
+});

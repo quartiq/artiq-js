@@ -6,9 +6,9 @@ export const consoleState = $state({
 
 const started = performance.now();
 
-export function log(text) {
-  for (const line of String(text).trimEnd().split(/\r?\n/)) {
+export const log = (text: string): void => {
+  for (const line of text.trimEnd().split(/\r?\n/)) {
     const seconds = ((performance.now() - started) / 1000).toFixed(3);
     consoleState.text += `[${seconds.padStart(9)}] ${line}\n`;
   }
-}
+};

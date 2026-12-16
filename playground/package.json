@@ -2,6 +2,9 @@
   "name": "artiq-playground",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
   "dependencies": {
     "artiq-web": "file:../artiq-web",
     "artiq-webmaster": "file:../artiq-webmaster",
@@ -9,14 +12,29 @@
     "svelte": "^5.59.2"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "@types/node": "^26.6.12",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.76.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
     "patch-package": "^8.0.1",
+    "prettier": "^3.10.3",
+    "prettier-plugin-svelte": "^4.2.0",
+    "svelte-check": "^4.8.1",
     "typescript": "^6.0.3",
     "vite": "^8.4.1"
   },
   "scripts": {
+    "build": "vite build",
     "build:runtime": "npm --prefix ../artiq-webmaster run build:runtime",
     "dev": "vite",
-    "postinstall": "patch-package --error-on-fail && tsc -p node_modules/sipyco-js/tsconfig.json"
+    "check": "svelte-check --tsconfig tsconfig.json",
+    "postinstall": "patch-package --error-on-fail && tsc -p node_modules/sipyco-js/tsconfig.json",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint \"*.ts\" eslint.config.mjs --max-warnings=0"
   }
 }

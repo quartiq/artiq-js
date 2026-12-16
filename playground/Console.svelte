@@ -1,5 +1,5 @@
-<script>
-  import { consoleState } from "./console.svelte.js";
+<script lang="ts">
+  import { consoleState } from "./console.svelte";
 </script>
 
 <section>

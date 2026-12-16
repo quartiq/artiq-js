@@ -1,15 +1,21 @@
 import { mount } from "svelte";
 import { vm, run } from "artiq-webmaster";
 import App from "./App.svelte";
-import { consoleState, log } from "./console.svelte.js";
+import { consoleState, log } from "./console.svelte";
 
 mount(App, { target: document.body });
 
-const sources = import.meta.glob("./repository/**/*.py", {
+const sources = import.meta.glob<string>("./repository/**/*.py", {
   query: "?raw",
   import: "default",
   eager: true,
 });
+
+declare global {
+  interface Window {
+    vm?: typeof vm;
+  }
+}
 
 const repository = Object.fromEntries(
   Object.entries(sources).map(([path, source]) => [
@@ -27,7 +33,7 @@ try {
 
   consoleState.ready = true;
 } catch (error) {
-  log(error.stack ?? String(error));
+  log(error instanceof Error ? (error.stack ?? error.message) : String(error));
 } finally {
   consoleState.busy = false;
 }
