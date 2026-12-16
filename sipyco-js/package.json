@@ -6,7 +6,11 @@
   "engines": {
     "node": ">=26"
   },
-  "files": ["dist", "src", "tsconfig.json"],
+  "files": [
+    "dist",
+    "src",
+    "tsconfig.json"
+  ],
   "exports": {
     "./pyon": {
       "types": "./dist/pyon/pyon.d.ts",
