@@ -5,7 +5,9 @@
   "engines": {
     "node": ">=26"
   },
-  "files": ["src"],
+  "files": [
+    "src"
+  ],
   "dependencies": {
     "@appulsauce/svelte-grid": "^2.3.0",
     "@fontsource/atkinson-hyperlegible-mono": "^5.3.0",
@@ -45,5 +47,8 @@
     "svelte-check": "^4.7.6",
     "typescript": "^5.9.3",
     "vite": "^8.3.2"
+  },
+  "allowScripts": {
+    "file:../artiq-js": true
   }
 }
