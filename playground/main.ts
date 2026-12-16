@@ -26,7 +26,7 @@ const repository = Object.fromEntries(
 
 try {
   log("Booting…");
-  await run("/runtime.bin", log, repository);
+  await run(`${import.meta.env.BASE_URL}runtime.bin`, log, repository);
   window.vm = vm;
 
   log("Playground master ready");

@@ -6,6 +6,7 @@
   import { onMount, onDestroy } from "svelte";
   import * as net from "sipyco-js/net";
 
+  import { routing } from "./routing.svelte";
   import Navigation from "./Navigation.svelte";
   import "./reset.css";
   import "./typo.css";
@@ -26,31 +27,17 @@
     path.slice("./views/".length, -".svelte".length),
   );
 
-  if (location.pathname === "/") {
-    history.replaceState(
-      null,
-      "",
-      "/applets" + location.search + location.hash,
-    );
-  }
-
-  let path = $state(location.pathname);
-
-  const navigate = (next: string) => {
-    if (next === path) return;
-    history.pushState(null, "", next);
-    path = next;
-  };
-
-  const View = $derived(views[`./views/${path.slice(1)}.svelte`]?.default);
+  const View = $derived(
+    views[`./views/${routing.path.slice(1)}.svelte`]?.default,
+  );
 
   let failed = $state(false);
   onMount(() => net.onChange((status) => (failed = status === "failed")));
 </script>
 
-<svelte:window onpopstate={() => (path = location.pathname)} />
+<svelte:window onpopstate={routing.sync} />
 
-<Navigation {names} {path} {navigate} />
+<Navigation {names} path={routing.path} navigate={routing.to} />
 
 <main>
   {#if View}
