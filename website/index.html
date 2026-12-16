@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ARTIQ web</title>
+    <style>
+      body {
+        max-width: 40rem;
+        margin: 10vh auto;
+        padding: 0 1rem;
+        font-family: system-ui, sans-serif;
+        line-height: 1.5;
+      }
+
+      section {
+        margin-block: 2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>ARTIQ web</h1>
+      <p>A browser interface for ARTIQ. Choose how you want to use it.</p>
+
+      <section>
+        <h2>Explore the playground</h2>
+        <p>
+          Run the interface and an ARTIQ master entirely in your browser.
+          Try example experiments, inspect datasets, and arrange applets.
+          No installation or hardware required.
+        </p>
+        <p><a href="./playground/">Open the playground →</a></p>
+        <p>The first launch downloads the runtime and may take a moment.</p>
+      </section>
+
+      <section>
+        <h2>Connect to your master</h2>
+        <p>
+          Use the hosted interface with an ARTIQ master running on your
+          machine or lab network. Requires a connection through the ARTIQ
+          WebSocket proxy.
+        </p>
+        <p>Hosted connection setup is coming.</p>
+      </section>
+
+      <section>
+        <h2>Run locally</h2>
+        <p>
+          Install and serve ARTIQ web on your own machine alongside your
+          ARTIQ master and WebSocket proxy.
+        </p>
+        <p>Local installation instructions are coming.</p>
+      </section>
+
+      <footer>
+        <a href="https://github.com/quartiq/artiq-js">Source code</a>
+      </footer>
+    </main>
+  </body>
+</html>
