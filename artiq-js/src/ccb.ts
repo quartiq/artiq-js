@@ -55,10 +55,7 @@ type Handlers = {
   [S in ServiceName]: (args: KwargTypes[S]) => void;
 };
 
-export const listen = (
-  masterHostname: string,
-  handlers: Handlers,
-) =>
+export const listen = (masterHostname: string, handlers: Handlers) =>
   broadcast.subscribe<Message<ServiceName>>({
     masterHostname,
     targetName: "ccb",

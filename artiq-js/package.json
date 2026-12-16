@@ -5,7 +5,9 @@
   "engines": {
     "node": ">=26"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "exports": {
     "./datasets": {
       "types": "./dist/datasets.d.ts",
