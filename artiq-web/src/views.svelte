@@ -84,6 +84,7 @@
 
   main {
     min-height: 0;
+    overflow: auto;
   }
 
   .status {

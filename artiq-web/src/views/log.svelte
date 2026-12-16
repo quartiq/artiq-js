@@ -1,7 +1,5 @@
-<script lang="ts">
-  import { onMount, tick } from "svelte";
+<script module lang="ts">
   import * as broadcast from "sipyco-js/broadcast";
-  import "../table.css";
 
   type LogRecord = [
     level: number,
@@ -12,24 +10,37 @@
 
   let records: LogRecord[] = $state([]);
 
-  onMount(() =>
-    broadcast.subscribe<LogRecord>({
-      masterHostname: "localhost",
-      targetName: "log",
-      onReceive: (record) => {
-        const atBottom =
-          window.scrollY + window.innerHeight >= document.body.scrollHeight;
-        records.push(record);
-
-        if (atBottom) {
-          tick().then(() => window.scrollTo(0, document.body.scrollHeight));
-        }
-      },
-    }),
-  );
+  broadcast.subscribe<LogRecord>({
+    masterHostname: "localhost",
+    targetName: "log",
+    onReceive: (record) => records.push(record),
+  });
 </script>
 
-<table class="data-table">
+<script lang="ts">
+  import { tick } from "svelte";
+  import "../table.css";
+
+  let table: HTMLTableElement;
+
+  $effect.pre(() => {
+    // Track incoming records before the table updates.
+    records.length;
+
+    const container = table?.closest("main");
+    if (!container) return;
+
+    const atBottom =
+      container.scrollTop + container.clientHeight >=
+      container.scrollHeight - 1;
+
+    if (atBottom) {
+      tick().then(() => (container.scrollTop = container.scrollHeight));
+    }
+  });
+</script>
+
+<table class="data-table" bind:this={table}>
   <thead>
     <tr>
       <th scope="col">Level</th>
