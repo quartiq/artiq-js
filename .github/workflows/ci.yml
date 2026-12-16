@@ -11,10 +11,9 @@ permissions:
 
 jobs:
   javascript:
-    name: JS/TS build, test and lint
+    name: JS/TS checks and tests
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-
     steps:
       - uses: actions/checkout@v7
 
@@ -25,67 +24,38 @@ jobs:
           cache-dependency-path: |
             sipyco-js/package-lock.json
             artiq-js/package-lock.json
+            artiq-webmaster/package-lock.json
             artiq-web/package-lock.json
             artiq-vscode/package-lock.json
+            playground/package-lock.json
 
-      - name: Install sipyco-js
-        run: npm ci --prefix sipyco-js
-
-      - name: Build sipyco-js
+      - name: Install, check and build packages
         run: |
-          npm run check --prefix sipyco-js
-          npm run build --prefix sipyco-js
+          for package in sipyco-js artiq-js artiq-webmaster artiq-web artiq-vscode playground; do
+            echo "::group::$package"
+            npm ci --prefix "$package"
+            npm run format:check --prefix "$package"
+            npm run lint --prefix "$package"
+            npm run check --prefix "$package"
+            case "$package" in
+              artiq-js|artiq-webmaster) ;; # Already built by prepare.
+              *) npm run build --prefix "$package" ;;
+            esac
+            echo "::endgroup::"
+          done
 
       - name: Test sipyco-js
         run: npm test --prefix sipyco-js
-
-      - name: Install artiq-js
-        run: npm ci --prefix artiq-js
-
-      - name: Build artiq-js
-        run: |
-          npm run check --prefix artiq-js
-          npm run build --prefix artiq-js
-
-      - name: Install artiq-web and artiq-vscode
-        run: |
-          npm ci --prefix artiq-web
-          npm ci --prefix artiq-vscode
-
-      - name: Check formatting
-        run: |
-          npm run format:check --prefix sipyco-js
-          npm run format:check --prefix artiq-js
-          npm run format:check --prefix artiq-web
-          npm run format:check --prefix artiq-vscode
-
-      - name: Build artiq-web
-        run: |
-          npm run check --prefix artiq-web
-          npm run build --prefix artiq-web
-
-      - name: Build artiq-vscode
-        run: |
-          npm run check --prefix artiq-vscode
-          npm run build --prefix artiq-vscode
 
       - name: Test artiq-vscode
         run: |
           npm run build:tests --prefix artiq-vscode
           xvfb-run -a npm test --prefix artiq-vscode
 
-      - name: Lint
-        run: |
-          npm run lint --prefix sipyco-js
-          npm run lint --prefix artiq-js
-          npm run lint --prefix artiq-web
-          npm run lint --prefix artiq-vscode
-
   smoke:
     name: ARTIQ integration smoke test
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-
     steps:
       - uses: actions/checkout@v7
 
@@ -101,14 +71,12 @@ jobs:
         run: bash artiq-js/test/smoke.sh
 
   webmaster:
-    name: Webmaster checks and integration tests
+    name: Webmaster integration tests
     runs-on: ubuntu-24.04
     timeout-minutes: 90
-
     defaults:
       run:
         working-directory: artiq-webmaster
-
     steps:
       - uses: actions/checkout@v7
 
@@ -120,15 +88,6 @@ jobs:
 
       - name: Install and compile
         run: npm ci
-
-      - name: Check types
-        run: npm run check
-
-      - name: Check formatting
-        run: npm run format:check
-
-      - name: Lint
-        run: npm run lint
 
       - name: Enable ARM builds
         uses: docker/setup-qemu-action@v3
