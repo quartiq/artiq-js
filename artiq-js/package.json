@@ -18,6 +18,10 @@
     "./ccb": {
       "types": "./dist/ccb.d.ts",
       "default": "./dist/ccb.js"
+    },
+    "./schedule": {
+      "types": "./dist/schedule.d.ts",
+      "default": "./dist/schedule.js"
     }
   },
   "scripts": {

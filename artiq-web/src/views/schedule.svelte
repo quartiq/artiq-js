@@ -1,27 +1,13 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import * as sync_struct from "sipyco-js/sync_struct";
-  import type { Dict } from "sipyco-js/pyon";
+  import * as schedule from "artiq-js/schedule";
   import "../table.css";
 
-  type Run = {
-    pipeline: string;
-    status: string;
-    priority: number;
-    due_date: number | null;
-    expid: {
-      file: string;
-      class_name: string;
-      repo_rev?: string | null;
-    };
-  };
-
-  let records = $state<Array<Run & { rid: number }>>([]);
+  let records = $state<Array<schedule.Run & { rid: number }>>([]);
 
   onMount(() => {
-    const { store, stop } = sync_struct.from<Dict<number, Run>>({
+    const { store, stop } = schedule.from({
       masterHostname: "localhost",
-      notifierName: "schedule",
       onReceive: async () => {
         records = Array.from((await store).struct, ([rid, run]) => ({
           rid,
