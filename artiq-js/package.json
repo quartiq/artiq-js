@@ -5,6 +5,7 @@
   "engines": {
     "node": ">=26"
   },
+  "files": ["dist"],
   "exports": {
     "./datasets": {
       "types": "./dist/datasets.d.ts",
@@ -18,6 +19,7 @@
   "scripts": {
     "build": "tsc && tsc -p test/tsconfig.json",
     "watch": "tsc --watch",
+    "prepare": "npm run build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint src test \"*.{js,mjs,cjs}\" --max-warnings=0"

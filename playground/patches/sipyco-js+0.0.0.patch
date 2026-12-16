@@ -1,5 +1,5 @@
---- a/sipyco-js/src/net.ts
-+++ b/sipyco-js/src/net.ts
+--- a/node_modules/sipyco-js/src/net.ts
++++ b/node_modules/sipyco-js/src/net.ts
 @@ -1,4 +1,4 @@
 -const proxyPort = 1071; // FIXME: standardize this port via ARTIQ repo
 +import { connect, type Channel } from "artiq-webmaster/proxy";
@@ -33,8 +33,8 @@
  
    const connect = (): void => {
      ch = params.open();
---- a/sipyco-js/src/pc_rpc/pc_rpc.ts
-+++ b/sipyco-js/src/pc_rpc/pc_rpc.ts
+--- a/node_modules/sipyco-js/src/pc_rpc/pc_rpc.ts
++++ b/node_modules/sipyco-js/src/pc_rpc/pc_rpc.ts
 @@ -1,5 +1,6 @@
  import * as pyon from "../pyon/pyon.js";
  import * as net from "../net.js";

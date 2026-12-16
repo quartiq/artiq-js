@@ -10,13 +10,13 @@
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "patch-package": "^8.0.1",
     "typescript": "^6.0.3",
     "vite": "^8.4.1"
   },
   "scripts": {
     "runtime": "npm --prefix ../artiq-webmaster run runtime",
-    "setup": "sh setup.sh",
-    "postinstall": "npm run setup",
+    "postinstall": "patch-package --error-on-fail && tsc -p node_modules/sipyco-js/tsconfig.json",
     "dev": "vite"
   }
 }
