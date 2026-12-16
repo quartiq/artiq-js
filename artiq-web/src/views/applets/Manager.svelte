@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
-  import type { Group } from "./ccb";
+  import type { Group } from "artiq-js/ccb";
   import { root, isLeaf, type Node } from "./tree.svelte";
   import SplitPane from "../../SplitPane.svelte";
   import CollapsiblePane from "../../CollapsiblePane.svelte";

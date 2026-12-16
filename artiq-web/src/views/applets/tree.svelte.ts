@@ -1,6 +1,6 @@
 import type { LayoutItem } from "@appulsauce/svelte-grid";
 
-import type * as ccb from "./ccb";
+import type * as ccb from "artiq-js/ccb";
 
 export type PolicyKey = "allowCreation" | "allowVisCtrl";
 export type DefinitePolicyValue = boolean;

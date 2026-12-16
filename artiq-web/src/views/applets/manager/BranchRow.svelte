@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Group } from "../ccb";
+  import type { Group } from "artiq-js/ccb";
   import { detach, contains, leaves, type BranchNode } from "../tree.svelte";
   import * as drag from "./drag.svelte";
   import NodeLabel from "./NodeLabel.svelte";

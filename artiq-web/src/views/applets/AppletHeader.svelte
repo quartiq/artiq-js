@@ -1,6 +1,6 @@
 <script lang="ts">
   import Icon from "../../Icon.svelte";
-  import type { Group } from "./ccb";
+  import type { Group } from "artiq-js/ccb";
   import type { LeafNode } from "./tree.svelte";
   import { isSelected, registerItem, selectRow } from "./select.svelte";
 

@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import * as ccb from "./applets/ccb";
+  import * as ccb from "artiq-js/ccb";
   import { leafFrom, newLeaf } from "./applets/tree.svelte";
   import { write } from "./applets/workspaces/workspace.svelte";
   import * as permission from "./applets/permission";
@@ -29,7 +29,7 @@
   export const init = () => {
     $effect(() => write());
 
-    ccb.handleFuncs({
+    return ccb.listen("localhost", {
       create_applet,
       restart_applet,
       disable_applet,
@@ -38,8 +38,6 @@
       disable_applet_group: ({ group }) =>
         disable_applet({ group, name: null }),
     });
-
-    return ccb.listen();
   };
 </script>
 

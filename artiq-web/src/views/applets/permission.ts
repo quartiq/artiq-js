@@ -1,4 +1,4 @@
-import type * as ccb from "./ccb";
+import type * as ccb from "artiq-js/ccb";
 import type {
   PolicyKey,
   DefinitePolicyValue,

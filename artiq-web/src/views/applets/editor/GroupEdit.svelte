@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Group } from "../ccb";
+  import type { Group } from "artiq-js/ccb";
   import { branchFrom } from "../tree.svelte";
   import type { BranchNode } from "../tree.svelte";
   import type { GroupDraft } from "./GroupEditor.svelte";

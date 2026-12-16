@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Group } from "../ccb";
+  import type { Group } from "artiq-js/ccb";
   import { leafFrom, newLeaf } from "../tree.svelte";
   import type { AppletDraft } from "./AppletEditor.svelte";
   import AppletEditor from "./AppletEditor.svelte";
