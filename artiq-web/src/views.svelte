@@ -3,7 +3,7 @@
   import "@fontsource/atkinson-hyperlegible-next/700.css";
 
   import type { Component } from "svelte";
-  import { onMount } from "svelte";
+  import { onMount, onDestroy } from "svelte";
   import * as net from "sipyco-js/net";
 
   import Navigation from "./Navigation.svelte";
@@ -13,7 +13,15 @@
   import "./inputs.css";
   import "./buttons.css";
 
-  const views = import.meta.glob<{ default: Component }>("./views/*.svelte");
+  const views = import.meta.glob<{
+    default: Component;
+    init?: () => () => void;
+  }>("./views/*.svelte", { eager: true });
+
+  Object.values(views).forEach(({ init }) => {
+    if (init) onDestroy(init());
+  });
+
   const names = Object.keys(views).map((path) =>
     path.slice("./views/".length, -".svelte".length),
   );
@@ -34,7 +42,7 @@
     path = next;
   };
 
-  const load = $derived(views[`./views/${path.slice(1)}.svelte`]);
+  const View = $derived(views[`./views/${path.slice(1)}.svelte`]?.default);
 
   let failed = $state(false);
   onMount(() => net.onChange((status) => (failed = status === "failed")));
@@ -45,10 +53,8 @@
 <Navigation {names} {path} {navigate} />
 
 <main>
-  {#if load}
-    {#await load() then { default: View }}
-      <View />
-    {/await}
+  {#if View}
+    <View />
   {/if}
 </main>
 

@@ -10,11 +10,12 @@
 
   let records: LogRecord[] = $state([]);
 
-  broadcast.subscribe<LogRecord>({
-    masterHostname: "localhost",
-    targetName: "log",
-    onReceive: (record) => records.push(record),
-  });
+  export const init = () =>
+    broadcast.subscribe<LogRecord>({
+      masterHostname: "localhost",
+      targetName: "log",
+      onReceive: (record) => records.push(record),
+    });
 </script>
 
 <script lang="ts">

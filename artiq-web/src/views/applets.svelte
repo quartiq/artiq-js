@@ -1,17 +1,8 @@
-<script lang="ts">
-  import { onMount } from "svelte";
-
-  import * as datasets from "./applets/datasets.svelte";
+<script module lang="ts">
   import * as ccb from "./applets/ccb";
   import { leafFrom, newLeaf } from "./applets/tree.svelte";
   import { write } from "./applets/workspaces/workspace.svelte";
   import * as permission from "./applets/permission";
-
-  import SplitPane from "../SplitPane.svelte";
-  import Grid from "./applets/Grid.svelte";
-  import Manager from "./applets/Manager.svelte";
-
-  const readOnly = new URLSearchParams(window.location.search).has("readonly");
 
   const create_applet = (args: ccb.CreateArgs) => {
     if (!permission.granted("allowCreation", args)) return;
@@ -35,11 +26,9 @@
     });
   };
 
-  $effect(() => write());
+  export const init = () => {
+    $effect(() => write());
 
-  onMount(datasets.listen);
-
-  onMount(() => {
     ccb.handleFuncs({
       create_applet,
       restart_applet,
@@ -51,7 +40,19 @@
     });
 
     return ccb.listen();
-  });
+  };
+</script>
+
+<script lang="ts">
+  import { onMount } from "svelte";
+  import * as datasets from "./applets/datasets.svelte";
+  import SplitPane from "../SplitPane.svelte";
+  import Grid from "./applets/Grid.svelte";
+  import Manager from "./applets/Manager.svelte";
+
+  const readOnly = new URLSearchParams(window.location.search).has("readonly");
+
+  onMount(datasets.listen);
 </script>
 
 {#if readOnly}
