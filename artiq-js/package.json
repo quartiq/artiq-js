@@ -9,6 +9,10 @@
     "./datasets": {
       "types": "./dist/datasets.d.ts",
       "default": "./dist/datasets.js"
+    },
+    "./experiment": {
+      "types": "./dist/experiment.d.ts",
+      "default": "./dist/experiment.js"
     }
   },
   "scripts": {
