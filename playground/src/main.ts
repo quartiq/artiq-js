@@ -33,6 +33,7 @@ try {
 
   consoleState.ready = true;
 } catch (error) {
+  consoleState.details = true;
   log(error instanceof Error ? (error.stack ?? error.message) : String(error));
 } finally {
   consoleState.busy = false;

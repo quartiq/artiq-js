@@ -1,14 +1,23 @@
-import { createKernel } from "unkernel/web";
+import { createKernel, ConsoleRouter } from "unkernel/web";
 import { decompress } from "./xz.js";
+
+export type LogSource = "kernel" | "runtime";
 
 export let vm: Awaited<ReturnType<typeof createKernel>> | undefined;
 
 export const run = async (
   runtimeUrl: string,
-  log: (message: string) => void = console.log,
+  log: (msg: string, source?: LogSource) => void = console.log,
   repository: Record<string, string> = {},
 ) => {
-  vm = await createKernel();
+  const consoleRouter = new ConsoleRouter({
+    onKernelLine: (line) => log(line, "kernel"),
+  });
+
+  vm = await createKernel({
+    onOutput: (bytes) => consoleRouter.write(bytes),
+    log: (msg) => log(msg),
+  });
 
   const uname = await vm.exec("uname", ["-a"]);
   if (uname.exitCode !== 0) throw new Error(uname.stderr);

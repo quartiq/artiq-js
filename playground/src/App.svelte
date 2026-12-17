@@ -4,7 +4,7 @@
   import { consoleState } from "./console.svelte";
 </script>
 
-{#if consoleState.ready}
+{#if consoleState.ready && !consoleState.details}
   <Views />
 {:else}
   <Console />

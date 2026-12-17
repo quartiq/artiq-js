@@ -1,12 +1,43 @@
 <script lang="ts">
   import { consoleState } from "./console.svelte";
+  import { tick } from "svelte";
+
+  let panel: HTMLElement;
+
+  $effect(() => {
+    consoleState.lines.length;
+    consoleState.ready;
+    consoleState.details;
+
+    tick().then(() => {
+      panel.scrollTop = panel.scrollHeight;
+    });
+  });
 </script>
 
-<section>
+<svelte:window
+  onkeydown={(event) => {
+    if (event.key === "Escape") consoleState.details = true;
+    if (event.key === "Enter" && consoleState.ready)
+      consoleState.details = false;
+  }}
+/>
+
+<section bind:this={panel}>
   {#if consoleState.busy}
     <progress aria-label="Starting ARTIQ"></progress>
   {/if}
-  <pre>{consoleState.text}</pre>
+
+  {#if consoleState.details}
+    <pre>{#each consoleState.lines as line}<span class={line.source}
+          >{line.text}{"\n"}</span
+        >{/each}{#if consoleState.ready}{"\n"}<strong
+          >Press Enter to open artiq-web</strong
+        >{/if}</pre>
+  {:else}
+    <p>Starting ARTIQ…</p>
+    <small>Press Esc to show boot details</small>
+  {/if}
 </section>
 
 <style>
@@ -15,5 +46,13 @@
     overflow: auto;
     padding: 1rem;
     box-sizing: border-box;
+  }
+
+  .kernel {
+    background: mistyrose;
+  }
+
+  .runtime {
+    background: aliceblue;
   }
 </style>
