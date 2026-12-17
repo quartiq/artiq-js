@@ -34,28 +34,34 @@ export const run = async (
   const total = Number(response.headers.get("Content-Length"));
 
   let received = 0;
-  let displayed = -1;
+  let lastReport = 0;
+  let decompressed = 0;
+
+  const report = () => {
+    const downloaded = (received / 1024 ** 2).toFixed(1);
+    const size = total > 0 ? ` / ${(total / 1024 ** 2).toFixed(1)}` : "";
+
+    status(
+      `Downloaded ${downloaded}${size} MiB · Decompressed ${(decompressed / 1024 ** 2).toFixed(1)} MiB`,
+    );
+  };
 
   const compressed = response.body.pipeThrough(
     new TransformStream({
       transform: (chunk, controller) => {
         received += chunk.byteLength;
-        const mib = Math.floor((received / 1024 ** 2) * 10) / 10;
 
-        if (mib !== displayed) {
-          displayed = mib;
-          const progress =
-            total > 0
-              ? `${mib.toFixed(1)} / ${(total / 1024 ** 2).toFixed(1)} MiB`
-              : `${mib.toFixed(1)} MiB`;
-
-          status(`Downloading runtime… ${progress}`);
+        const now = performance.now();
+        if (now - lastReport >= 100) {
+          lastReport = now;
+          report();
         }
 
         controller.enqueue(chunk);
       },
 
       flush: () => {
+        report();
         const seconds = (performance.now() - downloadStarted) / 1000;
         log(`Download stream consumed in ${seconds.toFixed(2)} s`);
       },
@@ -68,10 +74,14 @@ export const run = async (
 
   const decompressionStarted = performance.now();
   const [, stdout, stderr, ended] = await Promise.all([
-    decompress(compressed, unpack.stdin).then(() => {
+    decompress(compressed, unpack.stdin, (bytes) => {
+      decompressed = bytes;
+      report();
+    }).then(() => {
       const seconds = (performance.now() - decompressionStarted) / 1000;
       log(`Decompression stream finished in ${seconds.toFixed(2)} s`);
     }),
+
     new Response(unpack.stdout).text(),
     new Response(unpack.stderr).text(),
     unpack.ended,
