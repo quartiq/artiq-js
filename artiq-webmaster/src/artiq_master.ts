@@ -9,6 +9,7 @@ export const run = async (
   runtimeUrl: string,
   log: (msg: string, source?: LogSource) => void = console.log,
   repository: Record<string, string> = {},
+  status: (message: string) => void = () => {},
 ) => {
   const consoleRouter = new ConsoleRouter({
     onKernelLine: (line) => log(line, "kernel"),
@@ -29,11 +30,31 @@ export const run = async (
   const response = await fetch(runtimeUrl);
   if (!response.ok) throw new Error(`Runtime download: ${response.status}`);
   if (!response.body) throw new Error("Runtime download has no body");
+
+  const total = Number(response.headers.get("Content-Length"));
+
+  let received = 0;
+  let displayed = -1;
+
   const compressed = response.body.pipeThrough(
     new TransformStream({
       transform: (chunk, controller) => {
+        received += chunk.byteLength;
+        const mib = Math.floor((received / 1024 ** 2) * 10) / 10;
+
+        if (mib !== displayed) {
+          displayed = mib;
+          const progress =
+            total > 0
+              ? `${mib.toFixed(1)} / ${(total / 1024 ** 2).toFixed(1)} MiB`
+              : `${mib.toFixed(1)} MiB`;
+
+          status(`Downloading runtime… ${progress}`);
+        }
+
         controller.enqueue(chunk);
       },
+
       flush: () => {
         const seconds = (performance.now() - downloadStarted) / 1000;
         log(`Download stream consumed in ${seconds.toFixed(2)} s`);

@@ -35,7 +35,7 @@
           >Press Enter to open artiq-web</strong
         >{/if}</pre>
   {:else}
-    <p>Starting ARTIQ…</p>
+    <p>{consoleState.status}</p>
     <small>Press Esc to show boot details</small>
   {/if}
 </section>
