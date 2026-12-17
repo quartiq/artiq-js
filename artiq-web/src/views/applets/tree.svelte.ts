@@ -168,7 +168,10 @@ export const detach = (node: Node): Node => {
 
 export const empty = (): RootNode => ({
   name: "root",
-  policy: { allowCreation: true, allowVisCtrl: false },
+  policy: {
+    allowCreation: true,
+    allowVisCtrl: import.meta.env.VITE_CCB_VISIBILITY_DEFAULT === "true",
+  },
   expanded: true,
   children: [],
 });
