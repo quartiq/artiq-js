@@ -6,6 +6,7 @@ export const consoleState = $state({
   ready: false,
   details: false,
   status: "Starting ARTIQ…",
+  phase: 0,
 });
 
 const started = performance.now();

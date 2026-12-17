@@ -30,7 +30,10 @@ try {
     `${import.meta.env.BASE_URL}runtime.bin`,
     log,
     repository,
-    (msg) => (consoleState.status = msg),
+    (msg, phase) => {
+      consoleState.status = msg;
+      if (phase !== undefined) consoleState.phase = phase;
+    },
   );
   window.vm = vm;
 

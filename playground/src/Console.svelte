@@ -25,7 +25,11 @@
 
 <section bind:this={panel}>
   {#if consoleState.busy}
-    <progress aria-label="Starting ARTIQ"></progress>
+    <progress
+      value={consoleState.phase}
+      max={5}
+      aria-label="Startup steps completed"
+    ></progress>
   {/if}
 
   {#if consoleState.details}

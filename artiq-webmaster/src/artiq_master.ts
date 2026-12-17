@@ -9,13 +9,13 @@ export const run = async (
   runtimeUrl: string,
   log: (msg: string, source?: LogSource) => void = console.log,
   repository: Record<string, string> = {},
-  status: (message: string) => void = () => {},
+  status: (message: string, phase?: number) => void = () => {},
 ) => {
   const consoleRouter = new ConsoleRouter({
     onKernelLine: (line) => log(line, "kernel"),
   });
 
-  status("Starting kernel…");
+  status("Starting kernel…", 0);
   vm = await createKernel({
     onOutput: (bytes) => consoleRouter.write(bytes),
     log: (msg) => log(msg),
@@ -25,7 +25,7 @@ export const run = async (
   if (uname.exitCode !== 0) throw new Error(uname.stderr);
   log(uname.stdout);
 
-  status("Loading ARTIQ runtime…");
+  status("Loading ARTIQ runtime…", 1);
 
   log("Runtime download started");
   const response = await fetch(runtimeUrl);
@@ -89,7 +89,7 @@ export const run = async (
   }
   log("Runtime extraction finished");
 
-  status("Preparing ARTIQ runtime…");
+  status("Preparing ARTIQ runtime…", 2);
   log("Preparing ARTIQ runtime…");
 
   const result = await vm.exec("sh", [
@@ -103,7 +103,7 @@ export const run = async (
   if (result.exitCode !== 0) throw new Error(result.stderr);
 
   if (Object.keys(repository).length) {
-    status("Preparing experiment repository…");
+    status("Preparing experiment repository…", 3);
     log("Preparing experiment repository…");
 
     const result = await vm.exec("/opt/artiq/bin/python", [
@@ -125,7 +125,7 @@ for name, source in json.loads(sys.argv[1]).items():
     if (result.exitCode !== 0) throw new Error(result.stderr);
   }
 
-  status("Starting ARTIQ master…");
+  status("Starting ARTIQ master…", 4);
   log("Starting ARTIQ master…");
 
   const master = await vm.spawn("sh", [
@@ -174,6 +174,6 @@ main()
       );
   });
 
-  status("ARTIQ is ready");
+  status("ARTIQ is ready", 5);
   return vm;
 };
