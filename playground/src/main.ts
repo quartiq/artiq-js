@@ -34,8 +34,6 @@ try {
   );
   window.vm = vm;
 
-  log("Playground master ready");
-
   consoleState.ready = true;
 } catch (error) {
   consoleState.details = true;

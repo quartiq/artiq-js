@@ -11,9 +11,6 @@ export const consoleState = $state({
 const started = performance.now();
 
 export const log = (text: string, source: LogSource = "runtime"): void => {
-  if (source === "runtime")
-    consoleState.status = text.trimEnd().split(/\r?\n/).at(-1) ?? "";
-
   for (const line of text.trimEnd().split(/\r?\n/)) {
     const seconds = ((performance.now() - started) / 1000).toFixed(6);
     const timestamp = source === "kernel" ? "" : `[${seconds.padStart(12)}] `;

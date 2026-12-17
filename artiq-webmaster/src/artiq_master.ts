@@ -15,6 +15,7 @@ export const run = async (
     onKernelLine: (line) => log(line, "kernel"),
   });
 
+  status("Starting kernel…");
   vm = await createKernel({
     onOutput: (bytes) => consoleRouter.write(bytes),
     log: (msg) => log(msg),
@@ -24,9 +25,9 @@ export const run = async (
   if (uname.exitCode !== 0) throw new Error(uname.stderr);
   log(uname.stdout);
 
-  log("Loading ARTIQ runtime…");
+  status("Loading ARTIQ runtime…");
 
-  const downloadStarted = performance.now();
+  log("Runtime download started");
   const response = await fetch(runtimeUrl);
   if (!response.ok) throw new Error(`Runtime download: ${response.status}`);
   if (!response.body) throw new Error("Runtime download has no body");
@@ -62,24 +63,20 @@ export const run = async (
 
       flush: () => {
         report();
-        const seconds = (performance.now() - downloadStarted) / 1000;
-        log(`Download stream consumed in ${seconds.toFixed(2)} s`);
+        log("Runtime download finished");
       },
     }),
   );
 
+  log("Runtime extraction started");
   const unpack = await vm.spawn("tar", ["-xf", "-", "-C", "/"], {
     pty: false,
   });
 
-  const decompressionStarted = performance.now();
   const [, stdout, stderr, ended] = await Promise.all([
     decompress(compressed, unpack.stdin, (bytes) => {
       decompressed = bytes;
       report();
-    }).then(() => {
-      const seconds = (performance.now() - decompressionStarted) / 1000;
-      log(`Decompression stream finished in ${seconds.toFixed(2)} s`);
     }),
 
     new Response(unpack.stdout).text(),
@@ -90,22 +87,25 @@ export const run = async (
   if (ended.type !== "exit" || ended.code !== 0) {
     throw new Error(`Runtime extraction failed: ${stderr || stdout}`);
   }
-  log("Runtime extracted");
+  log("Runtime extraction finished");
+
+  status("Preparing ARTIQ runtime…");
+  log("Preparing ARTIQ runtime…");
 
   const result = await vm.exec("sh", [
     "-c",
     `
-    mkdir -p /opt
-    ln -s "$(cat /environment)" /opt/artiq
-    /opt/artiq/bin/python -c \
-      'import artiq, numpy; print("ARTIQ", artiq.__version__); print("NumPy", numpy.__version__)'
-  `,
+      mkdir -p /opt
+      ln -s "$(cat /environment)" /opt/artiq
+    `,
   ]);
 
   if (result.exitCode !== 0) throw new Error(result.stderr);
-  log(result.stdout);
 
   if (Object.keys(repository).length) {
+    status("Preparing experiment repository…");
+    log("Preparing experiment repository…");
+
     const result = await vm.exec("/opt/artiq/bin/python", [
       "-c",
       `
@@ -125,6 +125,9 @@ for name, source in json.loads(sys.argv[1]).items():
     if (result.exitCode !== 0) throw new Error(result.stderr);
   }
 
+  status("Starting ARTIQ master…");
+  log("Starting ARTIQ master…");
+
   const master = await vm.spawn("sh", [
     "-c",
     `
@@ -133,7 +136,12 @@ for name, source in json.loads(sys.argv[1]).items():
     echo 'device_db = {}' > /tmp/artiq/device_db.py
     export PATH="/opt/artiq/bin:$PATH"
     cd /tmp/artiq
-    exec artiq_master
+    exec python -u -c '
+import artiq
+print("ARTIQ", artiq.__version__)
+from artiq.frontend.artiq_master import main
+main()
+'
   `,
   ]);
 
@@ -166,5 +174,6 @@ for name, source in json.loads(sys.argv[1]).items():
       );
   });
 
+  status("ARTIQ is ready");
   return vm;
 };
