@@ -35,6 +35,6 @@
     "postinstall": "patch-package --error-on-fail && tsc -p node_modules/sipyco-js/tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint \"*.ts\" eslint.config.mjs --max-warnings=0"
+    "lint": "eslint src vite.config.ts eslint.config.mjs --max-warnings=0"
   }
 }

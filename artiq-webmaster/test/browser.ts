@@ -1,5 +1,5 @@
 import type { KernelHandle } from "unkernel/web";
-import { connect } from "../proxy.js";
+import { connect } from "../dist/proxy.js";
 
 export const smoke = async (
   vm: KernelHandle,

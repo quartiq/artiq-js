@@ -5,7 +5,7 @@ import { consoleState, log } from "./console.svelte";
 
 mount(App, { target: document.body });
 
-const sources = import.meta.glob<string>("./repository/**/*.py", {
+const sources = import.meta.glob<string>("../repository/**/*.py", {
   query: "?raw",
   import: "default",
   eager: true,
@@ -19,7 +19,7 @@ declare global {
 
 const repository = Object.fromEntries(
   Object.entries(sources).map(([path, source]) => [
-    path.slice("./repository/".length),
+    path.slice("../repository/".length),
     source,
   ]),
 );
