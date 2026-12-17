@@ -8,7 +8,8 @@ export const connect = (port: number): Channel => {
   const events = new EventTarget() as EventTarget & Channel;
   const encoder = new TextEncoder();
 
-  let socket: Awaited<ReturnType<typeof vm.connect>> | undefined;
+  let socket:
+    Awaited<ReturnType<NonNullable<typeof vm>["connect"]>> | undefined;
   let writer: WritableStreamDefaultWriter<Uint8Array> | undefined;
   let closed = false;
 
@@ -27,6 +28,7 @@ export const connect = (port: number): Channel => {
   events.close = () => close();
 
   const run = async () => {
+    if (!vm) throw new Error("Call and await run() before connecting.");
     socket = await vm.connect(port);
     if (closed) {
       socket.close();

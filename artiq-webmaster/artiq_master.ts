@@ -1,13 +1,15 @@
 import { createKernel } from "unkernel/web";
 import { decompress } from "./xz.js";
 
-export const vm = await createKernel();
+export let vm: Awaited<ReturnType<typeof createKernel>> | undefined;
 
 export const run = async (
   runtimeUrl: string,
   log: (message: string) => void = console.log,
   repository: Record<string, string> = {},
 ) => {
+  vm = await createKernel();
+
   const uname = await vm.exec("uname", ["-a"]);
   if (uname.exitCode !== 0) throw new Error(uname.stderr);
   log(uname.stdout);
