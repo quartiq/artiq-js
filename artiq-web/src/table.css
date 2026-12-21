@@ -1,21 +1,48 @@
 table.data-table {
+  width: 100%;
   border-collapse: collapse;
-  border: 2px solid gray;
-}
-
-.data-table thead {
-  background-color: lightblue;
-}
-
-.data-table tbody > tr:nth-of-type(even) {
-  background-color: gainsboro;
 }
 
 .data-table th,
 .data-table td {
-  border: 1px solid gray;
+  padding: 0.25rem 0.6rem;
+  text-align: left;
 }
 
-.data-table input:not([type]) {
-  background-color: transparent;
+.data-table th:not(:last-child),
+.data-table td:not(:last-child) {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.data-table thead {
+  color: var(--color-fg-beta);
+  background: var(--color-bg-alpha);
+}
+
+.data-table tbody th {
+  font-weight: normal;
+}
+
+.data-table tbody > tr:hover {
+  background: var(--color-bg-beta);
+}
+
+.data-table input:not([type]),
+.data-table input[type="text"] {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+}
+
+.data-table tbody th input:not([type]),
+.data-table tbody th input[type="text"] {
+  width: auto;
+  field-sizing: content;
+}
+
+.data-table button {
+  display: inline-flex;
+  vertical-align: middle;
 }

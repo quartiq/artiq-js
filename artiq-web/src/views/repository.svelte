@@ -4,6 +4,7 @@
   import type { Dict } from "sipyco-js/pyon";
   import { type Experiment, submit } from "artiq-js/experiment";
   import "../table.css";
+  import Icon from "../Icon.svelte";
 
   let experiments = $state<Array<Experiment & { name: string }>>([]);
   let loading = $state(true);
@@ -57,25 +58,26 @@
   <table class="data-table">
     <thead>
       <tr>
+        <th scope="col">Run</th>
         <th scope="col">Experiment</th>
         <th scope="col">File</th>
-        <th scope="col">Action</th>
       </tr>
     </thead>
     <tbody>
       {#each experiments as experiment (experiment.name)}
         <tr>
-          <th scope="row">{experiment.name}</th>
-          <td>{experiment.file}</td>
           <td>
             <button
-              class="button"
+              title="Run experiment"
+              aria-label={`Run ${experiment.name}`}
               disabled={submitting !== null}
               onclick={() => run(experiment)}
             >
-              Run
+              <Icon name="play" />
             </button>
           </td>
+          <th scope="row">{experiment.name}</th>
+          <td>{experiment.file}</td>
         </tr>
       {:else}
         <tr>

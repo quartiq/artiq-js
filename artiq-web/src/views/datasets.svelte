@@ -23,16 +23,16 @@
 <table class="data-table">
   <thead>
     <tr>
-      <th scope="col">Keypath</th>
       <th scope="col">Persist</th>
+      <th scope="col">Keypath</th>
       <th scope="col">Value</th>
     </tr>
   </thead>
   <tbody>
     {#each records as [keypath, dataset] (keypath)}
       <tr>
-        <th scope="row"><input value={keypath} /></th>
         <td><input type="checkbox" checked={dataset[0]} /></td>
+        <th scope="row"><input value={keypath} /></th>
         <td><input value={String(dataset[1])} /></td>
       </tr>
     {/each}
