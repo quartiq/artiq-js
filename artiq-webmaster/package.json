@@ -23,7 +23,7 @@
     "check": "tsc --noEmit && tsc -p test/tsconfig.json --noEmit",
     "prepare": "npm run build",
     "pretest": "test -f public/runtime.bin && if [ -d test/runtime ]; then find test/runtime -type d -exec chmod u+w {} + && rm -rf test/runtime; fi && mkdir -p test/runtime && tar -xJf public/runtime.bin -C test/runtime",
-    "test": "npm run build && node --test test/*.test.ts",
+    "test": "npm run build && node --experimental-test-module-mocks --test test/*.test.ts",
     "predev": "npm run build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

@@ -76,6 +76,16 @@ export const open = async (
             ),
           );
 
+          await Promise.all(
+            (await cache.keys())
+              .filter(
+                (entry) =>
+                  entry.url !== key.href &&
+                  new URL(entry.url).pathname === runtime.pathname,
+              )
+              .map((entry) => cache.delete(entry)),
+          );
+
           log(
             `Snapshot saved: ${(encoded.byteLength / 1024 ** 2).toFixed(1)} MiB in ${((performance.now() - started) / 1000).toFixed(3)} s`,
           );
