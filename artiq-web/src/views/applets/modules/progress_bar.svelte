@@ -40,18 +40,18 @@
     width: 100%;
     height: 100%;
     border: none;
-    background: #ddd;
+    background: var(--color-bg-beta);
   }
 
   progress::-webkit-progress-bar {
-    background: #ddd;
+    background: var(--color-bg-beta);
   }
 
   progress::-webkit-progress-value {
-    background: lime;
+    background: Highlight;
   }
 
   progress::-moz-progress-bar {
-    background: lime;
+    background: Highlight;
   }
 </style>

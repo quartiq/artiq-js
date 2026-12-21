@@ -14,6 +14,8 @@
     uirevision: "keep",
     font,
     hoverlabel: { font },
+    paper_bgcolor: "rgba(0,0,0,0)",
+    plot_bgcolor: "rgba(0,0,0,0)",
   } satisfies Partial<Layout>;
 </script>
 

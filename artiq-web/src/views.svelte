@@ -61,6 +61,8 @@
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr);
+    background: var(--color-bg-alpha);
+    color: CanvasText;
   }
 
   :global(button) {
@@ -84,6 +86,6 @@
     position: fixed;
     bottom: 0;
     width: 100%;
-    background: mistyrose;
+    background: color-mix(in srgb, red 15%, var(--color-bg-alpha));
   }
 </style>

@@ -87,6 +87,6 @@
   }
 
   .title strong {
-    color: initial;
+    color: CanvasText;
   }
 </style>

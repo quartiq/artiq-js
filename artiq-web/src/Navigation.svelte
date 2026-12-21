@@ -46,4 +46,10 @@
     align-self: center;
     margin-inline: 1rem;
   }
+
+  @media (prefers-color-scheme: dark) {
+    img {
+      filter: invert(1);
+    }
+  }
 </style>
