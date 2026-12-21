@@ -5,11 +5,14 @@ project_dir="$PWD"
 
 if [[ "${1:-}" != "--in-nix" ]]; then
   exec nix shell \
+    --override-input artiq-comtools \
+      'git+https://git.m-labs.hk/M-Labs/artiq-comtools.git?ref=master' \
     'git+https://git.m-labs.hk/M-Labs/artiq.git?ref=release-9' \
-    'git+https://git.m-labs.hk/M-Labs/artiq-comtools.git#artiq-comtools' \
     nixpkgs#nodejs_26 \
     --command bash "$project_dir/test/smoke.sh" --in-nix
 fi
+
+artiq_wsproxy --help >/dev/null
 
 npm --prefix ../sipyco-js ci
 npm --prefix ../sipyco-js run build
