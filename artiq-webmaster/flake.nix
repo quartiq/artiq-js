@@ -30,15 +30,6 @@
         pythonImportsCheck = [ "sipyco" ];
       };
 
-      comtools =
-        upstream.inputs.artiq-comtools.packages.${system}.artiq-comtools.overridePythonAttrs {
-          propagatedBuildInputs = [
-            python.numpy
-            python.aiohttp
-            sipyco
-          ];
-        };
-
       pythonparser = python.buildPythonPackage {
         inherit (recipes.pythonparser) pname version src;
         pyproject = true;
@@ -53,12 +44,18 @@
         pyproject = true;
         build-system = [ python.setuptools ];
 
-        # Desktop frontends are outside this environment's scope.
-        pythonRemoveDeps = [ "qasync" "pyqtgraph" "llvmlite" "scipy" ];
+        # Desktop, compiler, and Git repository support are outside this runtime.
+        pythonRemoveDeps = [
+          "qasync"
+          "pyqtgraph"
+          "llvmlite"
+          "scipy"
+          "levenshtein"
+          "pygit2"
+        ];
 
         propagatedBuildInputs = [
           sipyco
-          comtools
           pythonparser
         ] ++ (with python; [
           numpy
@@ -66,12 +63,7 @@
           prettytable
           h5py
           lmdb
-          pygit2
-          levenshtein
           platformdirs
-          pyserial
-          tqdm
-          jsonschema
         ]);
 
         # Experiment workers must inherit the combined Python environment.
