@@ -2,4 +2,5 @@
 /dist/
 /build/
 /public/runtime.bin
+/public/runtime.sha256
 /test/runtime/

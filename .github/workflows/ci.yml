@@ -123,7 +123,9 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.publish
         with:
           name: artiq-runtime
-          path: artiq-webmaster/public/runtime.bin
+          path: |
+            artiq-webmaster/public/runtime.bin
+            artiq-webmaster/public/runtime.sha256
           compression-level: 0
           if-no-files-found: error
 
