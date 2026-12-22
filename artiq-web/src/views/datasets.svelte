@@ -4,6 +4,7 @@
 
   import { onMount } from "svelte";
   import * as datasets from "artiq-js/datasets";
+  import { flash } from "../flash";
   import "../table.css";
 
   let records: [datasets.Keypath, datasets.Dataset][] = $state([]);
@@ -30,7 +31,7 @@
   </thead>
   <tbody>
     {#each records as [keypath, dataset] (keypath)}
-      <tr>
+      <tr use:flash={String(dataset[1])}>
         <td><input type="checkbox" checked={dataset[0]} /></td>
         <th scope="row"><input value={keypath} /></th>
         <td><input value={String(dataset[1])} /></td>

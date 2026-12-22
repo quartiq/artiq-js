@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import * as schedule from "artiq-js/schedule";
   import { status } from "../status.svelte";
+  import { flash } from "../flash";
   import "../table.css";
   import Icon from "../Icon.svelte";
 
@@ -58,7 +59,7 @@
   </thead>
   <tbody>
     {#each records as run (run.rid)}
-      <tr>
+      <tr use:flash={run.status}>
         <td>
           <button
             title="Request graceful termination"
