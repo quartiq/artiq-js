@@ -1,36 +1,39 @@
 --- a/node_modules/sipyco-js/src/net.ts
 +++ b/node_modules/sipyco-js/src/net.ts
 @@ -1,4 +1,4 @@
--const proxyPort = 1071; // FIXME: standardize this port via ARTIQ repo
+-const proxyPort = 1071;
 +import { connect, type Channel } from "artiq-webmaster/proxy";
- 
+ export const config: { proxy?: string } = {};
+
  export const chan = (
-   host: string,
-@@ -6,7 +6,7 @@
+@@ -7,10 +7,7 @@
    banner: string,
    target: string,
  ) => {
--  const ws = new WebSocket(`ws://${host}:${proxyPort}/proxy/${host}:${port}`);
+-  const endpoint = config.proxy ?? `ws://${host}:${proxyPort}`;
+-  const ws = new WebSocket(
+-    `${endpoint.replace(/\/$/, "")}/proxy/${host}:${port}`,
+-  );
 +  const ws = connect(port);
- 
+
    ws.addEventListener("open", () => {
      // see: https://git.m-labs.hk/M-Labs/sipyco/src/branch/master/sipyco/sync_struct.py
-@@ -74,7 +74,7 @@
+@@ -78,7 +75,7 @@
  };
- 
+
  export const reconnect = (params: {
 -  open: () => WebSocket;
 +  open: () => Channel;
    // proxy protocol must use WebSocket text frames
    onReceive: (msg: string) => void;
    onClose?: (err: string) => void;
-@@ -83,7 +83,7 @@
+@@ -87,7 +84,7 @@
    let active = true;
    let delay = delayMin;
    let timeoutID: ReturnType<typeof setTimeout> | undefined;
 -  let ch: WebSocket;
 +  let ch: Channel;
- 
+
    const connect = (): void => {
      ch = params.open();
 --- a/node_modules/sipyco-js/src/pc_rpc/pc_rpc.ts

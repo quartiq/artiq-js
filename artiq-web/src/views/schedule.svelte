@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import * as schedule from "artiq-js/schedule";
+  import { connection } from "../connection";
   import { status } from "../status.svelte";
   import { flash } from "../flash";
   import "../table.css";
@@ -14,10 +15,10 @@
 
     try {
       if (force) {
-        await schedule.del("localhost", rid);
+        await schedule.del(connection.master, rid);
         status.show(`Deletion requested for RID ${rid}`);
       } else {
-        await schedule.terminate("localhost", rid);
+        await schedule.terminate(connection.master, rid);
         status.show(`Termination requested for RID ${rid}`);
       }
     } catch (e) {
@@ -29,7 +30,7 @@
 
   onMount(() => {
     const { store, stop } = schedule.from({
-      masterHostname: "localhost",
+      masterHostname: connection.master,
       onReceive: async () => {
         records = Array.from((await store).struct, ([rid, run]) => ({
           rid,

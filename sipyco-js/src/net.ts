@@ -1,4 +1,5 @@
-const proxyPort = 1071; // FIXME: standardize this port via ARTIQ repo
+const proxyPort = 1071;
+export const config: { proxy?: string } = {};
 
 export const chan = (
   host: string,
@@ -6,7 +7,10 @@ export const chan = (
   banner: string,
   target: string,
 ) => {
-  const ws = new WebSocket(`ws://${host}:${proxyPort}/proxy/${host}:${port}`);
+  const endpoint = config.proxy ?? `ws://${host}:${proxyPort}`;
+  const ws = new WebSocket(
+    `${endpoint.replace(/\/$/, "")}/proxy/${host}:${port}`,
+  );
 
   ws.addEventListener("open", () => {
     // see: https://git.m-labs.hk/M-Labs/sipyco/src/branch/master/sipyco/sync_struct.py

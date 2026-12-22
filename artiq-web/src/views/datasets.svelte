@@ -4,6 +4,7 @@
 
   import { onMount } from "svelte";
   import * as datasets from "artiq-js/datasets";
+  import { connection } from "../connection";
   import { flash } from "../flash";
   import "../table.css";
 
@@ -11,7 +12,7 @@
 
   onMount(() => {
     const { store, stop } = datasets.from({
-      masterHostname: "localhost",
+      masterHostname: connection.master,
       onReceive: async () => {
         records = (await store).struct.entries().toArray();
       },

@@ -1,5 +1,6 @@
 <script module lang="ts">
   import * as broadcast from "sipyco-js/broadcast";
+  import { connection } from "../connection";
 
   type LogRecord = [
     level: number,
@@ -12,7 +13,7 @@
 
   export const init = () =>
     broadcast.subscribe<LogRecord>({
-      masterHostname: "localhost",
+      masterHostname: connection.master,
       targetName: "log",
       onReceive: (record) => records.push(record),
     });

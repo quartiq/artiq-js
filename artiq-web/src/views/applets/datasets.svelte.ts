@@ -2,6 +2,7 @@
 
 import { SvelteMap } from "svelte/reactivity";
 import * as datasets from "artiq-js/datasets";
+import { connection } from "../../connection";
 
 let raw: datasets.Datasets;
 export const map = new SvelteMap<datasets.Keypath, datasets.Dataset>();
@@ -25,7 +26,7 @@ const sync = (mod: datasets.SetitemMod | datasets.DelitemMod) => {
 
 export const listen = () => {
   const { store: pending, stop } = datasets.from({
-    masterHostname: "localhost",
+    masterHostname: connection.master,
     onReceive: async (mod: datasets.Mod) => {
       raw = (await pending).struct;
 

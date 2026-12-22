@@ -3,6 +3,7 @@
   import { leafFrom, newLeaf } from "./applets/tree.svelte";
   import { write } from "./applets/workspaces/workspace.svelte";
   import * as permission from "./applets/permission";
+  import { connection } from "../connection";
 
   const create_applet = (args: ccb.CreateArgs) => {
     if (!permission.granted("allowCreation", args)) return;
@@ -29,7 +30,7 @@
   export const init = () => {
     $effect(() => write());
 
-    return ccb.listen("localhost", {
+    return ccb.listen(connection.master, {
       create_applet,
       restart_applet,
       disable_applet,

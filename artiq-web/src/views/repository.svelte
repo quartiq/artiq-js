@@ -3,6 +3,7 @@
   import * as sync_struct from "sipyco-js/sync_struct";
   import type { Dict } from "sipyco-js/pyon";
   import { type Experiment, submit } from "artiq-js/experiment";
+  import { connection } from "../connection";
   import { status } from "../status.svelte";
   import "../table.css";
   import Icon from "../Icon.svelte";
@@ -15,7 +16,7 @@
     let active = true;
 
     const { store, stop } = sync_struct.from<Dict<string, Experiment>>({
-      masterHostname: "localhost",
+      masterHostname: connection.master,
       notifierName: "explist",
       onReceive: async () => {
         const { struct } = await store;
@@ -41,7 +42,7 @@
     submitting = exp.name;
 
     try {
-      const rid = await submit("localhost", exp);
+      const rid = await submit(connection.master, exp);
       status.show(`Submitted ${exp.name} — RID ${rid}`);
     } catch (e) {
       status.fail(e);
