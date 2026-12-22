@@ -152,14 +152,17 @@ jobs:
           npm run build --prefix sipyco-js
           npm ci --prefix artiq-js
           npm ci --prefix artiq-webmaster
+          npm ci --prefix artiq-web
           npm ci --prefix playground
 
       - name: Build website
         run: |
           VITE_QUERY_ROUTING=true npm run build --prefix playground -- --base=./
+          VITE_QUERY_ROUTING=true npm run build --prefix artiq-web -- --base=./
           mkdir -p _site
           cp -r website/. _site/
           cp -r playground/dist _site/playground
+          cp -r artiq-web/dist _site/web
 
       - uses: actions/upload-pages-artifact@v5
         with:

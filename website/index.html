@@ -16,6 +16,10 @@
       section {
         margin-block: 2rem;
       }
+
+      pre {
+        overflow-x: auto;
+      }
     </style>
   </head>
   <body>
@@ -37,11 +41,32 @@
       <section>
         <h2>Connect to your master</h2>
         <p>
-          Use the hosted interface with an ARTIQ master running on your
-          machine or lab network. Requires a connection through the ARTIQ
-          WebSocket proxy.
+          Use this hosted interface with your own ARTIQ master, running on this
+          computer or elsewhere on your network. Experiment data travels directly
+          between your browser and your local proxy, not through this website’s server.
         </p>
-        <p>Hosted connection setup is coming.</p>
+
+        <label>
+          Master host:&nbsp;
+          <input id="master" value="localhost" spellcheck="false" />
+        </label>
+        <p>Use <i>localhost</i> for this computer, or enter your master’s network hostname.</p>
+
+        <p>
+          Run the command below on the computer where you are browsing. It starts
+          the WebSocket proxy that connects your browser to the master.
+          Requires Linux and Nix; dependencies are downloaded on the first run.
+        </p>
+
+        <pre><code id="proxy-command"></code></pre>
+
+        <p>
+          Once the terminal says “WebSocket proxy is now ready.”, open the interface
+          and allow local-network access if your browser asks. Keep the terminal
+          open while using it; press Ctrl+C to stop the proxy.
+        </p>
+
+        <p><a id="connect" href="./web/">Open ARTIQ web →</a></p>
       </section>
 
       <section>
@@ -57,5 +82,7 @@
         <a href="https://github.com/quartiq/artiq-js">Source code</a>
       </footer>
     </main>
+
+    <script type="module" src="./connect.js"></script>
   </body>
 </html>
