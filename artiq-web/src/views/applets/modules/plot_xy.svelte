@@ -1,3 +1,7 @@
+<script module lang="ts">
+  export const template = "dataset.y --x dataset.x";
+</script>
+
 <script lang="ts">
   import type { Data } from "plotly.js-dist-min";
   import type { TypedArray } from "sipyco-js/pyonutils";

@@ -1,4 +1,5 @@
 <script module lang="ts">
+  export const template = "dataset.counter --min 0 --max 100";
   export const size = { w: 3, h: 3 };
 </script>
 

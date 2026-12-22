@@ -1,6 +1,7 @@
 <script module lang="ts">
   import "@fontsource/atkinson-hyperlegible-mono/400.css";
 
+  export const template = "dataset.scalar --digit-count 10";
   export const size = { w: 4, h: 4 };
 </script>
 

@@ -1,4 +1,5 @@
 <script module lang="ts">
+  export const template = "dataset.x dataset.bounds dataset.counts";
   export const size = { w: 6, h: 10 };
 </script>
 

@@ -1,3 +1,7 @@
+<script module lang="ts">
+  export const template = "dataset.image";
+</script>
+
 <script lang="ts">
   import type { Data, Layout } from "plotly.js-dist-min";
   import type { NpArray } from "sipyco-js/pyon";

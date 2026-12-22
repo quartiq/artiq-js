@@ -9,3 +9,8 @@
   background: var(--color-fg-alpha);
   color: var(--color-bg-alpha);
 }
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

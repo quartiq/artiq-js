@@ -1,20 +1,9 @@
 <script lang="ts">
-  import type { Component } from "svelte";
-  import type { LayoutItem } from "@appulsauce/svelte-grid";
   import Grid, { GridItem } from "@appulsauce/svelte-grid";
   import shellQuote from "shell-quote";
-
+  import { modules } from "./modules";
   import { root, leaves } from "./tree.svelte";
   import AppletHeader from "./AppletHeader.svelte";
-
-  type AppletModule = {
-    default: Component<{ argv: string[] }>;
-    size?: Pick<LayoutItem, "w" | "h">;
-  };
-
-  const modules = import.meta.glob<AppletModule>("./modules/*.svelte", {
-    eager: true,
-  });
 
   let { readOnly = false }: { readOnly?: boolean } = $props();
 </script>
@@ -23,7 +12,7 @@
   {#each leaves(root) as { leaf: applet, group } (applet)}
     {#if applet.visible}
       {@const [name, ...argv] = shellQuote.parse(applet.command) as string[]}
-      {@const module = modules[`./modules/${name}.svelte`]}
+      {@const module = modules[name]}
 
       <GridItem
         x={applet.geometry?.x ?? 0}
