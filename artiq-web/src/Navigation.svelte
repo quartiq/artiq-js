@@ -37,8 +37,8 @@
   }
 
   button[aria-current="page"] {
-    font-weight: bold;
     background: var(--color-bg-alpha);
+    box-shadow: inset 0 -2px var(--color-fg-alpha);
   }
 
   img {
