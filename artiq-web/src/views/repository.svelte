@@ -3,14 +3,13 @@
   import * as sync_struct from "sipyco-js/sync_struct";
   import type { Dict } from "sipyco-js/pyon";
   import { type Experiment, submit } from "artiq-js/experiment";
+  import { status } from "../status.svelte";
   import "../table.css";
   import Icon from "../Icon.svelte";
 
   let experiments = $state<Array<Experiment & { name: string }>>([]);
   let loading = $state(true);
   let submitting = $state<string | null>(null);
-  let msg = $state("");
-  let err = $state("");
 
   onMount(() => {
     let active = true;
@@ -40,14 +39,12 @@
 
   const run = async (exp: Experiment & { name: string }) => {
     submitting = exp.name;
-    msg = "";
-    err = "";
 
     try {
       const rid = await submit("localhost", exp);
-      msg = `Submitted ${exp.name} — RID ${rid}`;
+      status.show(`Submitted ${exp.name} — RID ${rid}`);
     } catch (e) {
-      err = e instanceof Error ? e.message : String(e);
+      status.fail(e);
     } finally {
       submitting = null;
     }
@@ -90,12 +87,4 @@
       {/each}
     </tbody>
   </table>
-
-  {#if msg}
-    <p role="status">{msg}</p>
-  {/if}
-
-  {#if err}
-    <p role="alert">{err}</p>
-  {/if}
 </section>

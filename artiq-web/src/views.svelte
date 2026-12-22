@@ -3,11 +3,11 @@
   import "@fontsource/atkinson-hyperlegible-next/700.css";
 
   import type { Component } from "svelte";
-  import { onMount, onDestroy } from "svelte";
-  import * as net from "sipyco-js/net";
+  import { onDestroy } from "svelte";
 
   import { routing } from "./routing.svelte";
   import Navigation from "./Navigation.svelte";
+  import StatusBar from "./StatusBar.svelte";
   import "./reset.css";
   import "./typo.css";
   import "./colors.css";
@@ -30,9 +30,6 @@
   const View = $derived(
     views[`./views/${routing.path.slice(1)}.svelte`]?.default,
   );
-
-  let failed = $state(false);
-  onMount(() => net.onChange((status) => (failed = status === "failed")));
 </script>
 
 <svelte:window onpopstate={routing.sync} />
@@ -45,11 +42,7 @@
   {/if}
 </main>
 
-{#if failed}
-  <div class="status">
-    Connection error. Are ARTIQ master and the WebSocket proxy running?
-  </div>
-{/if}
+<StatusBar />
 
 <style>
   :global(.hidden) {
@@ -59,7 +52,7 @@
   :global(body) {
     height: 100dvh;
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-columns: minmax(0, 1fr);
     background: var(--color-bg-alpha);
     color: CanvasText;
@@ -80,12 +73,5 @@
   main {
     min-height: 0;
     overflow: auto;
-  }
-
-  .status {
-    position: fixed;
-    bottom: 0;
-    width: 100%;
-    background: color-mix(in srgb, red 15%, var(--color-bg-alpha));
   }
 </style>

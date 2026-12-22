@@ -1,29 +1,26 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import * as schedule from "artiq-js/schedule";
+  import { status } from "../status.svelte";
   import "../table.css";
   import Icon from "../Icon.svelte";
 
   let records = $state<Array<schedule.Run & { rid: number }>>([]);
   let terminating = $state<number | null>(null);
-  let feedback = $state("");
-  let error = $state("");
 
   const terminate = async (rid: number, force = false) => {
     terminating = rid;
-    feedback = "";
-    error = "";
 
     try {
       if (force) {
         await schedule.del("localhost", rid);
-        feedback = `Deletion requested for RID ${rid}`;
+        status.show(`Deletion requested for RID ${rid}`);
       } else {
         await schedule.terminate("localhost", rid);
-        feedback = `Termination requested for RID ${rid}`;
+        status.show(`Termination requested for RID ${rid}`);
       }
     } catch (e) {
-      error = e instanceof Error ? e.message : String(e);
+      status.fail(e);
     } finally {
       terminating = null;
     }
@@ -44,13 +41,6 @@
     return stop;
   });
 </script>
-
-{#if feedback}
-  <p role="status">{feedback}</p>
-{/if}
-{#if error}
-  <p role="alert">{error}</p>
-{/if}
 
 <table class="data-table">
   <thead>

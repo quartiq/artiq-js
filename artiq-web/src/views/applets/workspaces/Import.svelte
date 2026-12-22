@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { status } from "../../../status.svelte";
   import * as dbio from "../dbio";
   import { selectWorkspace } from "./workspace.svelte";
 
@@ -11,7 +12,6 @@
   } = $props();
 
   let name = $state("");
-  let error = $state("");
   let fileInput: HTMLInputElement;
 
   const dest = () => {
@@ -32,7 +32,6 @@
 
   const submit = (ev: SubmitEvent) => {
     ev.preventDefault();
-    error = "";
 
     try {
       const key = dest();
@@ -45,13 +44,11 @@
         onchange();
       }
     } catch (e) {
-      error = e instanceof Error ? e.message : String(e);
+      status.fail(e);
     }
   };
 
   const read = async (file: File) => {
-    error = "";
-
     try {
       const key = dest();
       const root = JSON.parse(await file.text());
@@ -63,7 +60,7 @@
       name = "";
       onchange();
     } catch (e) {
-      error = e instanceof Error ? e.message : String(e);
+      status.fail(e);
     }
   };
 </script>
@@ -90,10 +87,6 @@
     event.currentTarget.value = "";
   }}
 />
-
-{#if error}
-  <p>{error}</p>
-{/if}
 
 <style>
   form {
