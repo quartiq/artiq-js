@@ -5,12 +5,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>ARTIQ web</title>
     <style>
+      :root {
+        color-scheme: light dark;
+      }
+
       body {
+        background: #fff;
+        color: #18181b;
         max-width: 40rem;
         margin: 10vh auto;
         padding: 0 1rem;
         font-family: system-ui, sans-serif;
         line-height: 1.5;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #18181b;
+          color: #f2f2f2;
+        }
+      }
+
+      h1 {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      h1 img {
+        height: 2.5rem;
+        width: auto;
       }
 
       section {
@@ -24,62 +48,94 @@
   </head>
   <body>
     <main>
-      <h1>ARTIQ web</h1>
-      <p>A browser interface for ARTIQ. Choose how you want to use it.</p>
+      <h1>
+        <img src="./artiq-web.svg" alt="" />
+        ARTIQ web
+      </h1>
+      <p>
+        A browser interface for ARTIQ. Explore it without installation, use it
+        with your own experiments, or make it a permanent part of your lab
+        setup.
+      </p>
 
       <section>
         <h2>Explore the playground</h2>
         <p>
-          Run the interface and an ARTIQ master entirely in your browser.
-          Try example experiments, inspect datasets, and arrange applets.
-          No installation or hardware required.
+          See what ARTIQ web can do. Run example experiments, inspect datasets,
+          and arrange applets with an ARTIQ master running entirely in your
+          browser. <strong>No installation or hardware required.</strong>
         </p>
         <p><a href="./playground/">Open the playground →</a></p>
-        <p>The first launch downloads the runtime and may take a moment.</p>
+        <p>
+          The playground downloads and starts an ARTIQ master environment in
+          your browser, which takes a little time. When you connect to your own
+          running master, this step disappears—you load only the web interface.
+        </p>
       </section>
 
       <section>
         <h2>Connect to your master</h2>
         <p>
-          Use this hosted interface with your own ARTIQ master, running on this
-          computer or elsewhere on your network. Experiment data travels directly
-          between your browser and your local proxy, not through this website’s server.
+          See how ARTIQ web fits your work. Connect this hosted interface to
+          your own master with the command below, then use your experiments,
+          datasets, and applets. Keep using it this way for as long as you like.
+        </p>
+        <p>
+          Start your ARTIQ master as usual, on this computer or elsewhere on
+          your network. A small WebSocket proxy lets your browser communicate
+          with the master. Experiment data travels between your browser, local
+          proxy, and master, without passing through this website’s server.
         </p>
 
         <label>
           Master host:&nbsp;
           <input id="master" value="localhost" spellcheck="false" />
         </label>
-        <p>Use <i>localhost</i> for this computer, or enter your master’s network hostname.</p>
+        <p>
+          Use <code>localhost</code> for this computer, or enter your master’s
+          network hostname or IP address.
+        </p>
 
         <p>
-          Run the command below on the computer where you are browsing. It starts
-          the WebSocket proxy that connects your browser to the master.
-          Requires Linux and Nix; dependencies are downloaded on the first run.
+          <strong
+            >Run the command below on the computer where you are
+            browsing.</strong
+          >
+          It starts the WebSocket proxy that connects your browser to the
+          master. Requires Linux and Nix; dependencies are downloaded on the
+          first run.
         </p>
 
         <pre><code id="proxy-command"></code></pre>
 
         <p>
-          Once the terminal says “WebSocket proxy is now ready.”, open the interface
-          and allow local-network access if your browser asks. Keep the terminal
-          open while using it; press Ctrl+C to stop the proxy.
+          Once the terminal says <code>WebSocket proxy is now ready.</code>,
+          open the interface and allow local-network access if your browser
+          asks. Keep the terminal open while using it; press
+          <code>Ctrl+C</code> to stop the proxy.
         </p>
 
         <p><a id="connect" href="./web/">Open ARTIQ web →</a></p>
       </section>
 
       <section>
-        <h2>Run locally</h2>
+        <h2>Host it yourself</h2>
         <p>
-          Install and serve ARTIQ web on your own machine alongside your
-          ARTIQ master and WebSocket proxy.
+          Make ARTIQ web a permanent part of your lab setup. Serve the interface
+          and run the WebSocket proxy alongside your master, so you can open a
+          bookmarked URL
+          <strong
+            >without starting a proxy on your browsing computer each
+            time.</strong
+          >
         </p>
-        <p>Local installation instructions are coming.</p>
+        <p>Self-hosting instructions are coming.</p>
       </section>
 
       <footer>
-        <a href="https://github.com/quartiq/artiq-js">Source code</a>
+        <a href="https://github.com/quartiq/artiq-js">ARTIQ web source code</a>
+        ·
+        <a href="https://m-labs.hk/artiq/artiq/">ARTIQ by M-Labs</a>
       </footer>
     </main>
 

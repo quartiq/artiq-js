@@ -1,5 +1,5 @@
 <script lang="ts">
-  import logo from "./assets/artiq.svg";
+  import logo from "./assets/artiq-web.svg";
 
   let {
     names,
@@ -13,7 +13,7 @@
 </script>
 
 <nav>
-  <img src={logo} alt="ARTIQ" />
+  <img src={logo} alt="ARTIQ web" />
   {#each names as name}
     <button
       aria-current={path === `/${name}` ? "page" : undefined}
@@ -45,11 +45,5 @@
     height: 2rem;
     align-self: center;
     margin-inline: 1rem;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    img {
-      filter: invert(1);
-    }
   }
 </style>

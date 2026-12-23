@@ -161,6 +161,7 @@ jobs:
           VITE_QUERY_ROUTING=true npm run build --prefix artiq-web -- --base=./
           mkdir -p _site
           cp -r website/. _site/
+          cp artiq-web/src/assets/artiq-web.svg _site/artiq-web.svg
           cp -r playground/dist _site/playground
           cp -r artiq-web/dist _site/web
 
