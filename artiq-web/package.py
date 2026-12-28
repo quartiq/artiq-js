@@ -3,7 +3,13 @@ from shutil import copy2, copytree
 from tempfile import TemporaryDirectory
 from textwrap import dedent
 from zipapp import create_archive
+from hashlib import sha256
+import argparse
 
+
+parser = argparse.ArgumentParser(description="Package ARTIQ web")
+parser.add_argument("--version", required=True)
+args = parser.parse_args()
 
 root = Path(__file__).resolve().parent
 frontend = root / "dist"
@@ -20,7 +26,7 @@ with TemporaryDirectory() as temporary:
     copytree(frontend, staging / "dist")
 
     (staging / "__main__.py").write_text(
-        dedent("""\
+        f"VERSION = {args.version!r}\n" + dedent("""\
             import sys
             from pathlib import Path
             from tempfile import TemporaryDirectory
@@ -32,7 +38,7 @@ with TemporaryDirectory() as temporary:
             with TemporaryDirectory(prefix="artiq-web-") as temporary:
                 with ZipFile(sys.argv[0]) as archive:
                     archive.extractall(temporary)
-                main(Path(temporary) / "dist")
+                main(Path(temporary) / "dist", version=VERSION)
             """),
         encoding="utf-8",
     )
@@ -44,4 +50,11 @@ with TemporaryDirectory() as temporary:
         compressed=True,
     )
 
+checksum = output.with_name(f"{output.name}.sha256")
+checksum.write_text(
+    f"{sha256(output.read_bytes()).hexdigest()}  {output.name}\n",
+    encoding="ascii",
+)
+
 print(output)
+print(checksum)
