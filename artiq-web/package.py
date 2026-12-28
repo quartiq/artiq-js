@@ -23,6 +23,7 @@ output.parent.mkdir(exist_ok=True)
 with TemporaryDirectory() as temporary:
     staging = Path(temporary)
     copy2(root / "serve.py", staging / "serve.py")
+    copy2(root / "update.py", staging / "update.py")
     copytree(frontend, staging / "dist")
 
     (staging / "__main__.py").write_text(
