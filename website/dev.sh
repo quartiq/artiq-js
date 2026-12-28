@@ -5,6 +5,8 @@ website_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 preview_dir=$(mktemp -d)
 trap 'rm -rf "$preview_dir"' EXIT
 
+npm --prefix "$website_dir/../artiq-web" run assets
+
 ln -s "$website_dir"/* "$preview_dir/"
 ln -s "$website_dir/../artiq-web/src/assets/artiq-web.svg" \
   "$preview_dir/artiq-web.svg"

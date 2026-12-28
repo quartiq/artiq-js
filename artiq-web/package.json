@@ -28,7 +28,11 @@
     "check": "svelte-check --tsconfig tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint src \"*.{js,mjs,cjs}\" --max-warnings=0"
+    "lint": "eslint src \"*.{js,mjs,cjs}\" --max-warnings=0",
+    "assets": "artiq-logo --logo artiq-web --format svg --output src/assets",
+    "prepare": "npm run assets",
+    "predev": "npm run assets",
+    "prebuild": "npm run assets"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -38,6 +42,7 @@
     "@types/shell-quote": "^1.7.5",
     "@typescript-eslint/eslint-plugin": "^8.70.0",
     "@typescript-eslint/parser": "^8.70.0",
+    "artiq-logo-kit": "github:quartiq/artiq-logo-kit#eba67456c80c2ad88688bbb3f8784c81e437f52b",
     "eslint": "^10.10.0",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.12.0",
