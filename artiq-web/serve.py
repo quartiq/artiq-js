@@ -2,14 +2,31 @@ import argparse
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlencode, urlsplit
+import json
+from io import BytesIO
+from urllib.parse import urlsplit
 
 
 class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, connection, **kwargs):
+        self.connection_config = connection
+        super().__init__(*args, **kwargs)
+
     def send_head(self):
         path = urlsplit(self.path).path
+
+        if path == "/config.json":
+            body = json.dumps(self.connection_config).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return BytesIO(body)
+
         if not Path(path).suffix:
             self.path = "/index.html"
+
         return super().send_head()
 
 
@@ -37,17 +54,12 @@ def main():
     if args.proxy:
         params["proxy"] = args.proxy
 
-    query = f"?{urlencode(params)}" if params else ""
-
-    handler = partial(Handler, directory=str(directory))
+    handler = partial(Handler, directory=str(directory), connection=params)
     with ThreadingHTTPServer((args.bind, args.port), handler) as server:
         host = "localhost" if args.bind == "0.0.0.0" else args.bind
         if ":" in host:
             host = f"[{host}]"
-        print(
-            f"ARTIQ web: http://{host}:{args.port}/{query}",
-            flush=True,
-        )
+        print(f"ARTIQ web: http://{host}:{args.port}/", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
