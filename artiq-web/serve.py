@@ -5,6 +5,8 @@ from pathlib import Path
 import json
 from io import BytesIO
 from urllib.parse import urlsplit
+import sys
+from update import update
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -34,6 +36,12 @@ def main(directory=None, version="development"):
     parser = argparse.ArgumentParser(description="Serve ARTIQ web")
     parser.add_argument("--version", action="version", version=version)
     parser.add_argument(
+        "-U",
+        "--update",
+        action="store_true",
+        help="Update this executable to the latest stable release and exit",
+    )
+    parser.add_argument(
         "--master",
         help="ARTIQ master hostname or IP address as reached by the proxy (default: localhost)",
     )
@@ -44,6 +52,13 @@ def main(directory=None, version="development"):
     parser.add_argument("--bind", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8080)
     args = parser.parse_args()
+
+    if args.update:
+        try:
+            update(sys.argv[0], version)
+        except (OSError, ValueError) as error:
+            parser.exit(1, f"Update failed: {error}\n")
+        return
 
     if directory is None:
         directory = Path(__file__).resolve().parent / "dist"
