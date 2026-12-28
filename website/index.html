@@ -92,8 +92,8 @@
           <input id="master" value="localhost" spellcheck="false" />
         </label>
         <p>
-          Use <code>localhost</code> for this computer, or enter your master’s
-          network hostname or IP address.
+          Use <code>localhost</code> if your master runs on this computer.
+          Otherwise, enter its network hostname or IP address.
         </p>
 
         <p>
@@ -101,9 +101,9 @@
             >Run the command below on the computer where you are
             browsing.</strong
           >
-          It starts the WebSocket proxy that connects your browser to the
-          master. Requires Linux and Nix; dependencies are downloaded on the
-          first run.
+          It starts a WebSocket proxy that connects to the master at the address
+          entered above. Requires Linux and Nix; dependencies are downloaded on
+          the first run.
         </p>
 
         <pre><code id="proxy-command"></code></pre>
