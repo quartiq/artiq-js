@@ -30,7 +30,7 @@ class Handler(SimpleHTTPRequestHandler):
         return super().send_head()
 
 
-def main():
+def main(directory=None):
     parser = argparse.ArgumentParser(description="Serve ARTIQ web")
     parser.add_argument(
         "--master",
@@ -44,7 +44,8 @@ def main():
     parser.add_argument("--port", type=int, default=8080)
     args = parser.parse_args()
 
-    directory = Path(__file__).resolve().parent / "dist"
+    if directory is None:
+        directory = Path(__file__).resolve().parent / "dist"
     if not (directory / "index.html").is_file():
         parser.error("Frontend files are missing. Please reinstall ARTIQ web.")
 
