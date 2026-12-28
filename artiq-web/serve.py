@@ -30,8 +30,9 @@ class Handler(SimpleHTTPRequestHandler):
         return super().send_head()
 
 
-def main(directory=None):
+def main(directory=None, version="development"):
     parser = argparse.ArgumentParser(description="Serve ARTIQ web")
+    parser.add_argument("--version", action="version", version=version)
     parser.add_argument(
         "--master",
         help="ARTIQ master hostname or IP address as reached by the proxy (default: localhost)",
