@@ -34,6 +34,11 @@ jobs:
             artiq-vscode/package-lock.json
             playground/package-lock.json
 
+      - name: Install animation encoder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
       - name: Install, check and build packages
         run: |
           for package in sipyco-js artiq-js artiq-webmaster artiq-web artiq-vscode playground; do
@@ -41,11 +46,11 @@ jobs:
             npm ci --prefix "$package"
             npm run format:check --prefix "$package"
             npm run lint --prefix "$package"
-            npm run check --prefix "$package"
             case "$package" in
               artiq-js|artiq-webmaster) ;; # Already built by prepare.
               *) npm run build --prefix "$package" ;;
             esac
+            npm run check --prefix "$package"
             echo "::endgroup::"
           done
 
@@ -154,6 +159,11 @@ jobs:
           npm ci --prefix artiq-webmaster
           npm ci --prefix artiq-web
           npm ci --prefix playground
+
+      - name: Install animation encoder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
 
       - name: Build website
         run: |

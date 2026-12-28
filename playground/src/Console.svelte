@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { consoleState } from "./console.svelte";
   import { tick } from "svelte";
+  import { consoleState } from "./console.svelte";
+  import BootLogo from "./BootLogo.svelte";
 
   let panel: HTMLElement;
 
@@ -24,6 +25,10 @@
 />
 
 <section bind:this={panel}>
+  {#if !consoleState.details}
+    <BootLogo />
+  {/if}
+
   {#if consoleState.busy}
     <progress
       value={consoleState.phase}
@@ -58,5 +63,15 @@
 
   .runtime {
     background: aliceblue;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .kernel {
+      background: #38272a;
+    }
+
+    .runtime {
+      background: #24313d;
+    }
   }
 </style>

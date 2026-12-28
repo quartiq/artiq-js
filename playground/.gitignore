@@ -1,2 +1,5 @@
 /node_modules/
 /dist/
+/src/assets/artiq-loop.webm
+/src/assets/artiq-loop.png
+/src/assets/preview.html

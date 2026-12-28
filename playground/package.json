@@ -17,6 +17,7 @@
     "@types/node": "^26.6.12",
     "@typescript-eslint/eslint-plugin": "^8.76.0",
     "@typescript-eslint/parser": "^8.76.0",
+    "artiq-logo-kit": "github:quartiq/artiq-logo-kit#eba67456c80c2ad88688bbb3f8784c81e437f52b",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",
@@ -35,6 +36,12 @@
     "postinstall": "patch-package --error-on-fail && tsc -p node_modules/sipyco-js/tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint src vite.config.ts eslint.config.mjs --max-warnings=0"
+    "lint": "eslint src vite.config.ts eslint.config.mjs --max-warnings=0",
+    "assets": "artiq-logo-loop --output src/assets",
+    "predev": "npm run assets",
+    "prebuild": "npm run assets"
+  },
+  "allowScripts": {
+    "github:quartiq/artiq-logo-kit#eba67456c80c2ad88688bbb3f8784c81e437f52b": true
   }
 }
