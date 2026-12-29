@@ -27,6 +27,9 @@ device_db["wsproxy"] = {
 Replace `lab-server` with this machine’s network hostname or IP address,
 and use the actual absolute path to your targets file.
 
+--bind lab-server makes the proxy reachable from other computers.
+Without it, the proxy listens only on localhost.
+
 ## Start the proxy
 
 Reload the device database:
