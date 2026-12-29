@@ -55,29 +55,31 @@
     position: fixed;
     inset: auto;
     margin: 0;
-    padding: 0.4rem;
-    border: 1px solid #ccc;
-    border-radius: 0.25rem;
-    box-shadow: 0 0.25rem 0.75rem #0002;
+    padding: var(--menu-padding);
+    background: var(--color-bg-alpha);
+    color: inherit;
+    border: 1px solid var(--color-border);
+    border-radius: var(--control-radius);
+    box-shadow: var(--shadow-menu);
   }
 
   div:popover-open {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: var(--menu-gap);
   }
 
   div[popover] :global(button) {
-    border-radius: 0.25rem;
-    padding: 0.25rem 0.5rem;
+    border-radius: var(--control-radius);
+    padding: var(--control-padding-block) var(--control-padding-inline);
   }
 
   div[popover] :global(label) {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.25rem 0.5rem;
-    border-radius: 0.25rem;
+    gap: var(--control-label-gap);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+    border-radius: var(--control-radius);
     cursor: pointer;
   }
 

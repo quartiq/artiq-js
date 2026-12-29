@@ -53,31 +53,31 @@
 
 <style>
   dialog {
-    width: min(36rem, calc(100% - 2rem));
-    padding: 1.5rem;
+    width: min(36rem, calc(100% - 2 * var(--dialog-viewport-gap)));
+    padding: var(--dialog-padding);
     border: none;
-    border-radius: 0.5rem;
+    border-radius: var(--dialog-radius);
     background: var(--color-bg-alpha);
-    box-shadow: 0 0.5rem 2rem #0003;
+    box-shadow: var(--shadow-dialog);
   }
 
   dialog::backdrop {
-    background: #0004;
+    background: var(--color-backdrop);
   }
 
   form {
     display: grid;
-    gap: 1rem;
+    gap: var(--form-gap);
   }
 
   form :global(label) {
     display: grid;
-    gap: 0.25rem;
+    gap: var(--field-gap);
   }
 
   footer {
     display: flex;
     justify-content: flex-end;
-    gap: 0.5rem;
+    gap: var(--control-gap);
   }
 </style>

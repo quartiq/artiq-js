@@ -72,7 +72,7 @@
 
 <style>
   ul {
-    margin: 0.5rem 0 0;
+    margin: var(--panel-inset) 0 0;
     padding: 0;
   }
 
@@ -80,8 +80,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
-    gap: 0.5rem;
-    padding-inline: 0.5rem;
+    gap: var(--control-gap);
+    padding-inline: var(--panel-inset);
   }
 
   li:hover {
@@ -89,11 +89,11 @@
   }
 
   li.selected {
-    background: color-mix(in srgb, Highlight 20%, var(--color-bg-alpha));
+    background: var(--color-selected);
   }
 
   .name {
-    padding-block: 0.25rem;
+    padding-block: var(--row-padding-block);
     text-align: left;
     overflow: hidden;
     white-space: nowrap;

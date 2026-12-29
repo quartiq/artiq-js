@@ -5,7 +5,7 @@ table.data-table {
 
 .data-table th,
 .data-table td {
-  padding: 0.25rem 0.6rem;
+  padding: var(--table-padding-block) var(--table-padding-inline);
   text-align: left;
 }
 

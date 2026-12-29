@@ -27,7 +27,7 @@
   summary {
     display: flex;
     align-items: center;
-    padding-block: 0.25rem;
+    padding-block: var(--row-padding-block);
     cursor: pointer;
   }
 
@@ -39,7 +39,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    flex: 0 0 1.5rem;
+    flex: 0 0 var(--symbol-width);
     color: var(--color-fg-beta);
   }
 </style>

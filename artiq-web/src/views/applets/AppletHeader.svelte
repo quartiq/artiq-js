@@ -59,7 +59,13 @@
   }
 
   header.selected {
-    background: color-mix(in srgb, Highlight 20%, var(--color-bg-alpha));
+    background: var(--color-selected);
+  }
+
+  header .title,
+  header button {
+    padding: var(--applet-header-padding-block)
+      var(--applet-header-padding-inline);
   }
 
   header .title {
@@ -67,7 +73,6 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    padding: 0.25rem 0.5rem;
     font-weight: normal;
     color: var(--color-fg-beta);
   }
@@ -83,7 +88,6 @@
   header button:not(.title) {
     display: grid;
     place-items: center;
-    padding: 0.25rem 0.5rem;
   }
 
   .title strong {

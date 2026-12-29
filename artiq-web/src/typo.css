@@ -3,13 +3,13 @@ body {
 }
 
 h1 {
-  font-size: 1.5rem;
+  font-size: var(--font-h-alpha);
 }
 
 h2 {
-  font-size: 1.25rem;
+  font-size: var(--font-h-beta);
 }
 
 h3 {
-  font-size: 1rem;
+  font-size: var(--font-t-alpha);
 }

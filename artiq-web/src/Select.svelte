@@ -30,15 +30,17 @@
 
   select {
     appearance: none;
-    padding-right: 2rem;
+    padding-right: calc(var(--control-padding-inline) + var(--symbol-width));
   }
 
   .arrow {
     position: absolute;
-    right: 0.6rem;
+    right: var(--control-padding-inline);
+    width: var(--symbol-width);
     top: 50%;
     transform: translateY(-50%);
     display: flex;
+    justify-content: center;
     pointer-events: none;
     color: var(--color-fg-beta);
   }

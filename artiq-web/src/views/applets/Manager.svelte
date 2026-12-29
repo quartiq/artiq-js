@@ -96,10 +96,10 @@
   }
 
   table :global(tr.selected) {
-    background: color-mix(in srgb, Highlight 20%, var(--color-bg-alpha));
+    background: var(--color-selected);
   }
 
   table :global(tr.dropTarget) {
-    background: color-mix(in srgb, Highlight 12%, transparent);
+    background: var(--color-drop-target);
   }
 </style>

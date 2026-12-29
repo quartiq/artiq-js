@@ -37,13 +37,13 @@
   footer {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.35rem 0.6rem;
+    gap: var(--status-gap);
+    padding: var(--status-padding-block) var(--status-padding-inline);
     background: var(--color-bg-beta);
   }
 
   footer.error {
-    background: color-mix(in srgb, red 15%, var(--color-bg-alpha));
+    background: var(--color-error-bg);
   }
 
   span {

@@ -9,7 +9,7 @@ export const flash = (node: HTMLElement, value?: string) => {
 
     anim = node.animate(
       [
-        { backgroundColor: "color-mix(in srgb, Highlight 25%, transparent)" },
+        { backgroundColor: "var(--color-flash)" },
         { backgroundColor: "transparent" },
       ],
       { duration: 900, easing: "ease-out" },

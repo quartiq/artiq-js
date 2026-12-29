@@ -9,8 +9,8 @@
   import Navigation from "./Navigation.svelte";
   import StatusBar from "./StatusBar.svelte";
   import "./reset.css";
+  import "./tokens.css";
   import "./typo.css";
-  import "./colors.css";
   import "./inputs.css";
   import "./buttons.css";
 
