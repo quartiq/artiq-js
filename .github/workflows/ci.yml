@@ -131,12 +131,23 @@ jobs:
       - name: Install and compile
         run: npm ci
 
+      - name: Cache runtime
+        id: runtime-cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            artiq-webmaster/public/runtime.bin
+            artiq-webmaster/public/runtime.sha256
+          key: artiq-runtime-v1-${{ hashFiles('artiq-webmaster/flake.nix', 'artiq-webmaster/flake.lock') }}
+
       - name: Enable ARM builds
+        if: steps.runtime-cache.outputs.cache-hit != 'true'
         uses: docker/setup-qemu-action@v3
         with:
           platforms: arm64
 
       - name: Install Nix
+        if: steps.runtime-cache.outputs.cache-hit != 'true'
         uses: cachix/install-nix-action@v31
         with:
           extra_nix_config: |
@@ -148,6 +159,7 @@ jobs:
             extra-trusted-public-keys = nixbld.m-labs.hk-1:5aSRVA5b320xbNvu30tqxVPXpld73bhtOeH6uAjRyHc=
 
       - name: Build runtime
+        if: steps.runtime-cache.outputs.cache-hit != 'true'
         run: npm run build:runtime
 
       - name: Install Chromium
