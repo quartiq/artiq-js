@@ -6,62 +6,89 @@
   import AppletHeader from "./AppletHeader.svelte";
 
   let { readOnly = false }: { readOnly?: boolean } = $props();
+  let gap = $state(0);
+  let rowHeight = $state(0);
 </script>
 
-<Grid cols={12} itemSize={{ height: 25 }} collision="shift" {readOnly}>
-  {#each leaves(root) as { leaf: applet, group } (applet)}
-    {#if applet.visible}
-      {@const [name, ...argv] = shellQuote.parse(applet.command) as string[]}
-      {@const module = modules[name]}
+<span
+  class="grid-metrics"
+  aria-hidden="true"
+  bind:clientWidth={gap}
+  bind:clientHeight={rowHeight}
+></span>
 
-      <GridItem
-        x={applet.geometry?.x ?? 0}
-        y={applet.geometry?.y ?? 0}
-        w={applet.geometry?.w ?? module?.size?.w ?? 3}
-        h={applet.geometry?.h ?? module?.size?.h ?? 10}
-        min={{ w: 2, h: 3 }}
-        onchange={({ item }) => {
-          const { x, y, w, h } = item;
-          applet.geometry = { x, y, w, h };
-        }}
-        previewClass="applet-preview"
-      >
-        {#snippet moveHandle({ moveStart })}
-          <AppletHeader
-            {applet}
-            {group}
-            {moveStart}
-            onhide={() => (applet.visible = false)}
-          />
-        {/snippet}
+{#if gap && rowHeight}
+  <Grid
+    cols={12}
+    itemSize={{ height: rowHeight }}
+    {gap}
+    collision="shift"
+    {readOnly}
+  >
+    {#each leaves(root) as { leaf: applet, group } (applet)}
+      {#if applet.visible}
+        {@const [name, ...argv] = shellQuote.parse(applet.command) as string[]}
+        {@const module = modules[name]}
 
-        {#if readOnly}
-          <AppletHeader {applet} {group} {readOnly} />
-        {/if}
+        <GridItem
+          x={applet.geometry?.x ?? 0}
+          y={applet.geometry?.y ?? 0}
+          w={applet.geometry?.w ?? module?.size?.w ?? 3}
+          h={applet.geometry?.h ?? module?.size?.h ?? 10}
+          min={{ w: 2, h: 3 }}
+          onchange={({ item }) => {
+            const { x, y, w, h } = item;
+            applet.geometry = { x, y, w, h };
+          }}
+          previewClass="applet-preview"
+        >
+          {#snippet moveHandle({ moveStart })}
+            <AppletHeader
+              {applet}
+              {group}
+              {moveStart}
+              onhide={() => (applet.visible = false)}
+            />
+          {/snippet}
 
-        <div class="body">
-          {#key applet.command}
-            <svelte:boundary>
-              {#if module}
-                {@const View = module.default}
-                <View {argv} />
-              {:else}
-                <p>Unknown applet module: "{name}"</p>
-              {/if}
+          {#if readOnly}
+            <AppletHeader {applet} {group} {readOnly} />
+          {/if}
 
-              {#snippet failed(error, reset)}
-                <p>{error instanceof Error ? error.message : String(error)}</p>
-                <button type="button" onclick={reset}>Retry</button>
-              {/snippet}
-            </svelte:boundary>
-          {/key}
-        </div>
-      </GridItem>
-    {/if}
-  {/each}
-</Grid>
+          <div class="body">
+            {#key applet.command}
+              <svelte:boundary>
+                {#if module}
+                  {@const View = module.default}
+                  <View {argv} />
+                {:else}
+                  <p>Unknown applet module: "{name}"</p>
+                {/if}
+
+                {#snippet failed(error, reset)}
+                  <p>
+                    {error instanceof Error ? error.message : String(error)}
+                  </p>
+                  <button type="button" onclick={reset}>Retry</button>
+                {/snippet}
+              </svelte:boundary>
+            {/key}
+          </div>
+        </GridItem>
+      {/if}
+    {/each}
+  </Grid>
+{/if}
 
 <style>
+  .grid-metrics {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+    width: var(--space-gamma);
+    height: var(--space-alpha);
+  }
+
   :global(.item-default) {
     display: flex;
     flex-direction: column;
