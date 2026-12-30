@@ -4,7 +4,7 @@
   import NodeLabel from "./NodeLabel.svelte";
 
   import PolicyCheckbox from "./PolicyCheckbox.svelte";
-  import ActionMenu from "./ActionMenu.svelte";
+  import ActionMenu from "../ActionMenu.svelte";
 
   import AppletEdit from "../editor/AppletEdit.svelte";
   import { isSelected, registerRow, selectItem } from "../select.svelte";
