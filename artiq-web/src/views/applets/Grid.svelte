@@ -2,10 +2,17 @@
   import Grid, { GridItem } from "@appulsauce/svelte-grid";
   import shellQuote from "shell-quote";
   import { modules } from "./modules";
-  import { root, leaves } from "./tree.svelte";
+  import type { leaves } from "./tree.svelte";
   import AppletHeader from "./AppletHeader.svelte";
 
-  let { readOnly = false }: { readOnly?: boolean } = $props();
+  let {
+    items,
+    kiosk = false,
+  }: {
+    items: ReturnType<typeof leaves>;
+    kiosk?: boolean;
+  } = $props();
+
   let gap = $state(0);
   let rowHeight = $state(0);
 </script>
@@ -23,9 +30,9 @@
     itemSize={{ height: rowHeight }}
     {gap}
     collision="shift"
-    {readOnly}
+    readOnly={kiosk}
   >
-    {#each leaves(root) as { leaf: applet, group } (applet)}
+    {#each items as { leaf: applet, group } (applet)}
       {#if applet.visible}
         {@const [name, ...argv] = shellQuote.parse(applet.command) as string[]}
         {@const module = modules[name]}
@@ -51,8 +58,8 @@
             />
           {/snippet}
 
-          {#if readOnly}
-            <AppletHeader {applet} {group} {readOnly} />
+          {#if kiosk}
+            <AppletHeader {applet} {group} {kiosk} />
           {/if}
 
           <div class="body">

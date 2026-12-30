@@ -44,34 +44,20 @@
 
 <script lang="ts">
   import { onMount } from "svelte";
+  import { root, leaves } from "./applets/tree.svelte";
   import * as datasets from "./applets/datasets.svelte";
   import SplitPane from "../SplitPane.svelte";
   import Grid from "./applets/Grid.svelte";
   import Manager from "./applets/Manager.svelte";
 
-  const readOnly = new URLSearchParams(window.location.search).has("readonly");
-
   onMount(datasets.listen);
 </script>
 
-{#if readOnly}
-  <section class="readonly">
-    <Grid {readOnly} />
-  </section>
-{:else}
-  <SplitPane>
-    {#snippet alpha()}
-      <Manager />
-    {/snippet}
-    {#snippet beta()}
-      <Grid />
-    {/snippet}
-  </SplitPane>
-{/if}
-
-<style>
-  .readonly {
-    height: 100%;
-    overflow: auto;
-  }
-</style>
+<SplitPane>
+  {#snippet alpha()}
+    <Manager />
+  {/snippet}
+  {#snippet beta()}
+    <Grid items={leaves(root)} />
+  {/snippet}
+</SplitPane>
