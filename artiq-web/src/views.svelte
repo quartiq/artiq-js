@@ -3,7 +3,7 @@
   import "@fontsource/atkinson-hyperlegible-next/700.css";
 
   import type { Component } from "svelte";
-  import { onDestroy } from "svelte";
+  import { untrack } from "svelte";
 
   import { routing } from "./routing.svelte";
   import Navigation from "./Navigation.svelte";
@@ -17,26 +17,35 @@
   const views = import.meta.glob<{
     default: Component;
     init?: () => () => void;
+    standalone?: boolean;
   }>("./views/*.svelte", { eager: true });
 
-  Object.values(views).forEach(({ init }) => {
-    if (init) onDestroy(init());
+  const names = Object.keys(views)
+    .filter((path) => !views[path].standalone)
+    .map((path) => path.slice("./views/".length, -".svelte".length));
+
+  const current = $derived(views[`./views/${routing.path.slice(1)}.svelte`]);
+  const View = $derived(current?.default);
+  const standalone = $derived(current?.standalone === true);
+
+  $effect(() => {
+    if (standalone) return;
+
+    const stops = untrack(() =>
+      Object.values(views).flatMap(({ init }) => (init ? [init()] : [])),
+    );
+
+    return () => stops.forEach((stop) => stop());
   });
-
-  const names = Object.keys(views).map((path) =>
-    path.slice("./views/".length, -".svelte".length),
-  );
-
-  const View = $derived(
-    views[`./views/${routing.path.slice(1)}.svelte`]?.default,
-  );
 </script>
 
 <svelte:window onpopstate={routing.sync} />
 
-<Navigation {names} path={routing.path} navigate={routing.to} />
+{#if !standalone}
+  <Navigation {names} path={routing.path} navigate={routing.to} />
+{/if}
 
-<main>
+<main class:standalone>
   {#if View}
     <View />
   {/if}
@@ -56,6 +65,10 @@
     grid-template-columns: minmax(0, 1fr);
     background: var(--color-bg-alpha);
     color: CanvasText;
+  }
+
+  :global(body:has(main.standalone)) {
+    grid-template-rows: minmax(0, 1fr) auto;
   }
 
   :global(button) {

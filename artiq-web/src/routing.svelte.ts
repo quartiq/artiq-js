@@ -25,17 +25,22 @@ export const routing = {
     path = currentPath();
   },
 
-  to: (next: string) => {
-    if (next === path) return;
-
+  url: (next: string): URL => {
     const url = new URL(location.href);
+
     if (queryRouting) {
       url.searchParams.set("view", next.slice(1));
     } else {
       url.pathname = next;
     }
 
-    history.pushState(null, "", url);
+    return url;
+  },
+
+  to: (next: string) => {
+    if (next === path) return;
+
+    history.pushState(null, "", routing.url(next));
     path = next;
   },
 };

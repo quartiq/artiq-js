@@ -1,6 +1,9 @@
 <script lang="ts">
+  import { routing } from "../../../routing.svelte";
+  import { status } from "../../../status.svelte";
+  import { encode } from "../kiosk";
   import ActionMenu from "../ActionMenu.svelte";
-  import type { RootNode } from "../tree.svelte";
+  import { root, leaves, type RootNode } from "../tree.svelte";
   import * as dbio from "../dbio";
   import { workspace, selectWorkspace } from "./workspace.svelte";
 
@@ -34,6 +37,26 @@
     const name = `${key.name || "default"}.json`;
     dl(name, data);
   };
+
+  const kioskUrl = (): string => {
+    const source =
+      key.name === workspace.name ? root : dbio.read<RootNode>(key);
+
+    if (!source) throw new Error("Workspace no longer exists.");
+
+    const url = routing.url("/kiosk");
+    url.searchParams.set("from", encode(source.children.flatMap(leaves)));
+    return url.href;
+  };
+
+  const kioskCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(kioskUrl());
+      status.show("Kiosk link copied.");
+    } catch (e) {
+      status.fail(e);
+    }
+  };
 </script>
 
 <li class:selected={workspace.name === key.name}>
@@ -52,6 +75,14 @@
   </button>
 
   <ActionMenu bind:this={menu}>
+    <button
+      type="button"
+      onclick={() => window.open(kioskUrl(), "_blank", "noopener")}
+    >
+      Open kiosk
+    </button>
+
+    <button type="button" onclick={kioskCopy}>Copy kiosk link</button>
     <button type="button" onclick={() => out(key)}>Export</button>
 
     <button
