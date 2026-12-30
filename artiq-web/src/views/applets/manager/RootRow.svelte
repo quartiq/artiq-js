@@ -4,7 +4,7 @@
   import NodeLabel from "./NodeLabel.svelte";
 
   import VisibilityControls from "./VisibilityControls.svelte";
-  import ActionMenu from "./ActionMenu.svelte";
+  import ActionMenu from "../ActionMenu.svelte";
   import { labels } from "./PolicyCheckbox.svelte";
 
   import AppletCreate from "../editor/AppletCreate.svelte";

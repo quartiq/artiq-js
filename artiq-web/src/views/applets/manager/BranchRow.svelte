@@ -6,7 +6,7 @@
 
   import PolicyCheckbox from "./PolicyCheckbox.svelte";
   import VisibilityControls from "./VisibilityControls.svelte";
-  import ActionMenu from "./ActionMenu.svelte";
+  import ActionMenu from "../ActionMenu.svelte";
 
   import GroupEdit from "../editor/GroupEdit.svelte";
   import AppletCreate from "../editor/AppletCreate.svelte";
