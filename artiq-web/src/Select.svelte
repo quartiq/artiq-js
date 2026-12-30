@@ -30,13 +30,13 @@
 
   select {
     appearance: none;
-    padding-right: calc(var(--control-padding-inline) + var(--symbol-width));
+    padding-right: calc(var(--padding-inline-alpha) + var(--space-alpha));
   }
 
   .arrow {
     position: absolute;
-    right: var(--control-padding-inline);
-    width: var(--symbol-width);
+    right: var(--padding-inline-alpha);
+    width: var(--space-alpha);
     top: 50%;
     transform: translateY(-50%);
     display: flex;

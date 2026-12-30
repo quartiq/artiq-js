@@ -71,13 +71,13 @@
 <style>
   .command {
     display: grid;
-    gap: var(--field-gap);
+    gap: var(--space-delta);
   }
 
   .heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--control-gap);
+    gap: var(--space-gamma);
   }
 </style>

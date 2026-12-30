@@ -1,6 +1,6 @@
 .button {
-  padding: var(--control-padding-block) var(--control-padding-inline);
-  border-radius: var(--control-radius);
+  padding: var(--padding-block-alpha) var(--padding-inline-alpha);
+  border-radius: var(--radius-beta);
   background: var(--color-bg-beta);
   text-align: center;
 }

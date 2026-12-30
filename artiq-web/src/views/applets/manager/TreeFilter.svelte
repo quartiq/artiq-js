@@ -62,12 +62,12 @@
 
 <style>
   input {
-    width: calc(100% - 2 * var(--panel-inset));
-    margin: var(--panel-inset);
+    width: calc(100% - 2 * var(--space-gamma));
+    margin: var(--space-gamma);
   }
 
   p {
-    margin: var(--panel-inset);
+    margin: var(--space-gamma);
     color: var(--color-fg-beta);
   }
 </style>

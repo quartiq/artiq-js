@@ -72,7 +72,7 @@
 
 <style>
   ul {
-    margin: var(--panel-inset) 0 0;
+    margin: var(--space-gamma) 0 0;
     padding: 0;
   }
 
@@ -80,8 +80,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
-    gap: var(--control-gap);
-    padding-inline: var(--panel-inset);
+    gap: var(--space-gamma);
+    padding-inline: var(--space-gamma);
   }
 
   li:hover {
@@ -93,7 +93,7 @@
   }
 
   .name {
-    padding-block: var(--row-padding-block);
+    padding-block: var(--padding-block-beta);
     text-align: left;
     overflow: hidden;
     white-space: nowrap;

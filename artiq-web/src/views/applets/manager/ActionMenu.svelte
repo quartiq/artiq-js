@@ -55,31 +55,31 @@
     position: fixed;
     inset: auto;
     margin: 0;
-    padding: var(--menu-padding);
+    padding: var(--space-gamma);
     background: var(--color-bg-alpha);
     color: inherit;
     border: 1px solid var(--color-border);
-    border-radius: var(--control-radius);
-    box-shadow: var(--shadow-menu);
+    border-radius: var(--radius-beta);
+    box-shadow: var(--shadow-beta);
   }
 
   div:popover-open {
     display: flex;
     flex-direction: column;
-    gap: var(--menu-gap);
+    gap: var(--space-delta);
   }
 
   div[popover] :global(button) {
-    border-radius: var(--control-radius);
-    padding: var(--control-padding-block) var(--control-padding-inline);
+    border-radius: var(--radius-beta);
+    padding: var(--padding-block-alpha) var(--padding-inline-alpha);
   }
 
   div[popover] :global(label) {
     display: flex;
     align-items: center;
-    gap: var(--control-label-gap);
-    padding: var(--control-padding-block) var(--control-padding-inline);
-    border-radius: var(--control-radius);
+    gap: var(--space-gamma);
+    padding: var(--padding-block-alpha) var(--padding-inline-alpha);
+    border-radius: var(--radius-beta);
     cursor: pointer;
   }
 

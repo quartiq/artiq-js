@@ -59,7 +59,7 @@
     <button
       class="content"
       type="button"
-      style:padding-left={`calc(${depth} * var(--tree-indent))`}
+      style:padding-left={`calc(${depth} * var(--space-beta))`}
       {onclick}
       {ondblclick}
     >
@@ -70,7 +70,7 @@
       class="content"
       type="button"
       aria-expanded={open}
-      style:padding-left={`calc(${depth} * var(--tree-indent))`}
+      style:padding-left={`calc(${depth} * var(--space-beta))`}
       onclick={() => {
         if (!filtering) expanded = !expanded;
       }}
@@ -89,11 +89,11 @@
   .content {
     display: flex;
     width: 100%;
-    padding: var(--row-padding-block) 0;
+    padding: var(--padding-block-beta) 0;
   }
 
   .symbol {
-    flex: 0 0 var(--symbol-width);
+    flex: 0 0 var(--space-alpha);
     display: flex;
     align-items: center;
     justify-content: center;

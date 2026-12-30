@@ -64,8 +64,7 @@
 
   header .title,
   header button {
-    padding: var(--applet-header-padding-block)
-      var(--applet-header-padding-inline);
+    padding: var(--padding-block-beta) var(--padding-inline-beta);
   }
 
   header .title {

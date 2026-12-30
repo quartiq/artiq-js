@@ -90,9 +90,9 @@
 
 <style>
   form {
-    margin: var(--panel-inset);
+    margin: var(--space-gamma);
     display: flex;
-    gap: var(--control-gap);
+    gap: var(--space-gamma);
   }
 
   input[type="text"] {

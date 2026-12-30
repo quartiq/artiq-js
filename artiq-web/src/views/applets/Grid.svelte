@@ -66,7 +66,7 @@
     display: flex;
     flex-direction: column;
     border: 1px solid var(--color-bg-beta);
-    border-radius: var(--applet-radius);
+    border-radius: var(--radius-beta);
   }
 
   :global(.svelte-grid-extended .item-default.non-active-default) {
@@ -82,7 +82,7 @@
   }
 
   :global(.applet-preview) {
-    border-radius: var(--applet-radius);
+    border-radius: var(--radius-beta);
     background: var(--color-drop-target);
     border: 1px solid Highlight;
   }

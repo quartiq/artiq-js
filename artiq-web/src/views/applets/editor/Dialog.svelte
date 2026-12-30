@@ -53,12 +53,12 @@
 
 <style>
   dialog {
-    width: min(36rem, calc(100% - 2 * var(--dialog-viewport-gap)));
-    padding: var(--dialog-padding);
+    width: min(36rem, calc(100% - 2 * var(--space-beta)));
+    padding: var(--space-alpha);
     border: none;
-    border-radius: var(--dialog-radius);
+    border-radius: var(--radius-alpha);
     background: var(--color-bg-alpha);
-    box-shadow: var(--shadow-dialog);
+    box-shadow: var(--shadow-alpha);
   }
 
   dialog::backdrop {
@@ -67,17 +67,17 @@
 
   form {
     display: grid;
-    gap: var(--form-gap);
+    gap: var(--space-beta);
   }
 
   form :global(label) {
     display: grid;
-    gap: var(--field-gap);
+    gap: var(--space-delta);
   }
 
   footer {
     display: flex;
     justify-content: flex-end;
-    gap: var(--control-gap);
+    gap: var(--space-gamma);
   }
 </style>

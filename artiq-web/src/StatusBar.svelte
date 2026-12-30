@@ -37,8 +37,8 @@
   footer {
     display: flex;
     align-items: center;
-    gap: var(--status-gap);
-    padding: var(--status-padding-block) var(--status-padding-inline);
+    gap: var(--space-gamma);
+    padding: var(--padding-block-beta) var(--padding-inline-beta);
     background: var(--color-bg-beta);
   }
 

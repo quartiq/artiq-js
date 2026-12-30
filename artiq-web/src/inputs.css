@@ -3,9 +3,9 @@ input[type="text"],
 input[type="search"],
 textarea,
 select {
-  padding: var(--control-padding-block) var(--control-padding-inline);
+  padding: var(--padding-block-alpha) var(--padding-inline-alpha);
   border: 0;
-  border-radius: var(--control-radius);
+  border-radius: var(--radius-beta);
   background: var(--color-bg-beta);
 }
 
