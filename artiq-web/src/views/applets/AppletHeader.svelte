@@ -7,13 +7,13 @@
   let {
     applet,
     group,
-    readOnly = false,
+    kiosk = false,
     moveStart,
     onhide,
   }: {
     applet: LeafNode;
     group: Group;
-    readOnly?: boolean;
+    kiosk?: boolean;
     moveStart?: (ev: PointerEvent) => void;
     onhide?: () => void;
   } = $props();
@@ -26,10 +26,10 @@
 {/snippet}
 
 <header
-  class:selected={!readOnly && isSelected(applet)}
+  class:selected={!kiosk && isSelected(applet)}
   {@attach (el) => registerItem(applet, el.parentElement!)}
 >
-  {#if readOnly}
+  {#if kiosk}
     <span class="title" title={applet.name + fmt(group)}>
       {@render title()}
     </span>
