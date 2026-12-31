@@ -32,6 +32,17 @@ export const run = async (
     const uname = await vm.exec("uname", ["-a"]);
     if (uname.exitCode !== 0) throw new Error(uname.stderr);
     log(uname.stdout);
+    const resources = await vm.exec("sh", [
+      "-c",
+      `
+        df -h
+        df -i
+        free -m
+        cat /proc/mounts
+      `,
+    ]);
+    log(resources.stdout);
+    if (resources.stderr) log(resources.stderr);
 
     status("Loading ARTIQ runtime…", 1);
 
