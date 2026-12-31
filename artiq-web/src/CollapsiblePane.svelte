@@ -1,16 +1,30 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { onMount, type Snippet } from "svelte";
   import Icon from "./Icon.svelte";
 
   let {
     title,
     open = $bindable(false),
+    storageKey,
     children,
   }: {
     title: string;
     open?: boolean;
+    storageKey?: string;
     children: Snippet;
   } = $props();
+
+  onMount(() => {
+    const key = storageKey;
+    if (!key) return;
+
+    const saved = localStorage.getItem(key);
+    if (saved !== null) open = saved === "true";
+
+    $effect(() => {
+      localStorage.setItem(key, String(open));
+    });
+  });
 </script>
 
 <details bind:open>

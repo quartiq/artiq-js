@@ -46,7 +46,11 @@
   {/each}
 {/snippet}
 
-<SplitPane vertical collapseBeta={!workspacesOpen}>
+<SplitPane
+  vertical
+  collapseBeta={!workspacesOpen}
+  storageKey="artiq-web:manager-height"
+>
   {#snippet alpha()}
     <TreeFilter {root}>
       {#snippet children(matches)}
@@ -63,7 +67,11 @@
   {/snippet}
 
   {#snippet beta()}
-    <CollapsiblePane title="Workspaces" bind:open={workspacesOpen}>
+    <CollapsiblePane
+      title="Workspaces"
+      storageKey="artiq-web:workspaces-open"
+      bind:open={workspacesOpen}
+    >
       <Workspaces />
     </CollapsiblePane>
   {/snippet}

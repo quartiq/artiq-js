@@ -1,12 +1,14 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { onMount, type Snippet } from "svelte";
 
   let {
+    storageKey,
     alpha,
     beta,
     vertical = false,
     collapseBeta = false,
   }: {
+    storageKey?: string;
     alpha: Snippet;
     beta: Snippet;
     vertical?: boolean;
@@ -14,29 +16,48 @@
   } = $props();
 
   let size = $state(320);
+  let width = $state(0);
+  let height = $state(0);
   let dragging = $state(false);
   let last = 0;
 
-  let panels: HTMLDivElement;
+  const extent = $derived(vertical ? height : width);
+
+  const clamp = (value: number) => {
+    const max = Math.max(0, extent - 160);
+    return Math.max(Math.min(160, max), Math.min(max, value));
+  };
+
+  const visibleSize = $derived(extent > 0 ? clamp(size) : size);
 
   const pos = (event: PointerEvent) =>
     vertical ? event.clientY : event.clientX;
 
-  const resize = (value: number) => {
-    const extent = vertical ? panels.clientHeight : panels.clientWidth;
-    const max = Math.max(0, extent - 160);
-    size = Math.max(Math.min(160, max), Math.min(max, value));
-  };
+  onMount(() => {
+    const key = storageKey;
+    if (!key) return;
+
+    const saved = localStorage.getItem(key);
+    if (saved !== null) {
+      const value = Number(saved);
+      if (Number.isFinite(value) && value > 0) size = value;
+    }
+
+    $effect(() => {
+      localStorage.setItem(key, String(size));
+    });
+  });
 </script>
 
 <div
-  bind:this={panels}
+  bind:clientWidth={width}
+  bind:clientHeight={height}
   class="panels"
   class:vertical
-  style:--size={`${size}px`}
+  style:--size={`${visibleSize}px`}
   style:--tracks={collapseBeta
     ? "minmax(0, 1fr) auto"
-    : `${size}px minmax(0, 1fr)`}
+    : `${visibleSize}px minmax(0, 1fr)`}
 >
   <section>
     {@render alpha()}
@@ -56,7 +77,7 @@
     }}
     onpointermove={(ev) => {
       if (!dragging) return;
-      resize(size + pos(ev) - last);
+      size = clamp(visibleSize + pos(ev) - last);
       last = pos(ev);
     }}
     onpointerup={(ev) => {

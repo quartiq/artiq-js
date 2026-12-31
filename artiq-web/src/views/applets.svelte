@@ -51,7 +51,7 @@
   onMount(datasets.listen);
 </script>
 
-<SplitPane>
+<SplitPane storageKey="artiq-web:manager-width">
   {#snippet alpha()}
     <Manager />
   {/snippet}
