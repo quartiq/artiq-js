@@ -17,6 +17,7 @@ export const run = async (
   });
 
   const options = {
+    memoryMiB: 1024,
     onOutput: (bytes: Uint8Array) => consoleRouter.write(bytes),
     log: (msg: string) => log(msg),
   };
