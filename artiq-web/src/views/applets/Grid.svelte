@@ -73,10 +73,14 @@
                 {/if}
 
                 {#snippet failed(error, reset)}
-                  <p>
-                    {error instanceof Error ? error.message : String(error)}
-                  </p>
-                  <button type="button" onclick={reset}>Retry</button>
+                  <div class="error">
+                    <p>
+                      {error instanceof Error ? error.message : String(error)}
+                    </p>
+                    <button class="button" type="button" onclick={reset}
+                      >Retry</button
+                    >
+                  </div>
                 {/snippet}
               </svelte:boundary>
             {/key}
@@ -119,5 +123,13 @@
     border-radius: var(--radius-beta);
     background: var(--color-drop-target);
     border: 1px solid Highlight;
+  }
+
+  .error {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-gamma);
+    padding: var(--space-gamma);
   }
 </style>
