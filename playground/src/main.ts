@@ -40,7 +40,10 @@ try {
   consoleState.ready = true;
 } catch (error) {
   consoleState.details = true;
-  log(error instanceof Error ? (error.stack ?? error.message) : String(error));
+  log(String(error));
+  if (error instanceof Error && error.stack) {
+    log(error.stack);
+  }
 } finally {
   consoleState.busy = false;
 }
