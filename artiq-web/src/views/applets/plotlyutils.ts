@@ -3,7 +3,7 @@ import type { NpArray } from "sipyco-js/pyon";
 
 type NumericArray = number[] | TypedArray;
 
-// FIXME: BigInt's may lose precision beyond JS's safe int range
+// BigInt's may lose precision beyond JS's safe int range
 export const toPlotArray = (v: NumericArray | undefined): number[] =>
   Array.from((v ?? []) as ArrayLike<number | bigint>, Number);
 

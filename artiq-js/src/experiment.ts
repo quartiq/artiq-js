@@ -13,8 +13,6 @@ export type Experiment = {
   scheduler_defaults: Partial<Scheduling>;
 };
 
-// TODO: Accept a full submission description to support edited arguments,
-// scheduling, log levels, and files outside the repository.
 export const submit = async (
   masterHostname: string,
   exp: Experiment,

@@ -36,10 +36,8 @@ export const copy = (src: any): NpArray => {
   return dest;
 };
 
-// TODO: support tuple indices like [1, [2, 3]] and such
 export const get = (tagged: any, key: any): any => (tagged as NpArray)[key];
 
-// TODO: get rid of __jsonclass__, as pyon.ts owns tagging
 export const set = (tagged: any, key: any, value: any): void => {
   const [, ...tail] = tagged.__shape__;
   const stride = tail.reduce((a: number, b: number) => a * b, 1);

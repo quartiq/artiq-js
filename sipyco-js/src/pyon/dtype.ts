@@ -1,7 +1,5 @@
 // Mapping numpy-like dtypes to JS TypedArray subtypes
 // see: https://numpy.org/doc/stable/reference/arrays.interface.html#object.__array_interface__
-// TODO: implement float128, bUcmOVS and big-endianness
-// also check ndarrays internal mapping and package ndarray-complex
 
 type TypedArrayConstructor =
   | Int8ArrayConstructor

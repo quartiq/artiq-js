@@ -11,12 +11,11 @@ print(pyon.encode({
     None: False,
     True: b"bytes",
 
-    # FIXME: skip float("inf"), because it gets serialized into invalid JSON
+    # skip float("inf"), because it gets serialized into invalid JSON
     # same goes for float("-inf") and float("nan")
     # see: https://docs.python.org/3/library/json.html#infinite-and-nan-number-values
     #
     #float("inf"): float("-inf"),
-
     (1, 2): [(3, 4.2), (2, )],
     "slice": slice(3),
     Fraction(3, 4): np.linspace(5, 10, 1),

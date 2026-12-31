@@ -12,7 +12,6 @@ export const validate = (hinted: string, decode: pyon.Decoder): boolean => {
   }
 };
 
-// FIXME: maybe implement generically and guard against non-indexable types
 export const get = (target: any, key: any): any => {
   if (pyon.isTypeTaggedObject(target)) {
     return pyon.types[target.__jsonclass__].get?.(target, key);

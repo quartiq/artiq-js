@@ -53,7 +53,6 @@
       const key = dest();
       const root = JSON.parse(await file.text());
 
-      // FIXME: validation could be stronger than this
       if (root?.name !== "root") throw new Error("Not an applet workspace.");
 
       dbio.write(root, key);

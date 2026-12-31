@@ -6,8 +6,6 @@ import Fraction from "fraction.js";
 
 import * as dtype from "../src/pyon/dtype.js";
 import * as pyon from "../src/pyon/pyon.js";
-// TODO: test get and set
-// TODO: test toHuman and fromHuman
 
 const hinted = readFileSync(join(__dirname, "pyon_v2.test.json"), "utf8");
 const tagged = pyon.decode(hinted);

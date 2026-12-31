@@ -2,8 +2,6 @@ import * as sync_struct from "sipyco-js/sync_struct";
 import * as pc_rpc from "sipyco-js/pc_rpc";
 import type { Dict } from "sipyco-js/pyon";
 
-// TODO: Expand to the full scheduler record, including expid fields,
-// flush, repo_msg, and corrected nullability.
 export type Run = {
   pipeline: string;
   status: string;

@@ -1,5 +1,4 @@
 // see: m-labs/sipyco/sync_struct
-// TODO: implement missing actions: append, insert, pop
 
 import * as pyon from "../pyon/pyon.js";
 import * as pyonutils from "../pyon/utils.js";

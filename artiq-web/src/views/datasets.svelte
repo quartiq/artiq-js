@@ -1,7 +1,4 @@
 <script lang="ts">
-  // TODO: format values using metadata and pyon's toHuman()
-  // TODO: submit user input via pc_rpc (parse via fromHuman() first)
-
   import { onMount } from "svelte";
   import * as datasets from "artiq-js/datasets";
   import { connection } from "../connection";
