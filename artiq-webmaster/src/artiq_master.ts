@@ -88,8 +88,16 @@ export const run = async (
       }),
 
       new Response(unpack.stdout).text(),
-      new Response(unpack.stderr).text(),
-      unpack.ended,
+      new Response(unpack.stderr).text().then((stderr) => {
+        if (stderr.trim()) log(`tar: ${stderr.trim()}`);
+        return stderr;
+      }),
+      unpack.ended.then((ended) => {
+        if (ended.type !== "exit" || ended.code !== 0) {
+          log(`tar ended: ${JSON.stringify(ended)}`);
+        }
+        return ended;
+      }),
     ]);
 
     if (ended.type !== "exit" || ended.code !== 0) {
