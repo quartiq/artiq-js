@@ -105,6 +105,11 @@
     flex-direction: column;
     border: 1px solid var(--color-bg-beta);
     border-radius: var(--radius-beta);
+    background: var(--color-bg-alpha);
+  }
+
+  :global(.svelte-grid-extended .item-default.active-default) {
+    z-index: 1;
   }
 
   :global(.svelte-grid-extended .item-default.non-active-default) {
